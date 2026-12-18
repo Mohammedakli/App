@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Compo contre Lille Sud</title>
+<meta name="claude:search" content="Feuille de match pour une équipe de foot à 8 : qui est sur le terrain et qui est sur le banc à chaque tranche de jeu d'un match de 80 minutes. On choisit une période pour voir le terrain, on touche les cases pour changer un joueur, et on note les buteurs, passeurs et minutes. Terrain vert avec maillots ronds, tableau de rotation hachuré comme une feuille papier.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+  --bg:light-dark(#ffffff,#0b130e);--ink:light-dark(#0f1a12,#eef3ee);--mute:light-dark(#56645a,#9fb0a4);
+  --line:light-dark(#dfe6e0,#24332a);--card:light-dark(#f3f6f3,#131f17);
+  --deep:light-dark(#11401f,#0d2a16);--grass:#2f8a3e;--grass2:#2a7d38;--chalk:#f3fff4;
+  --acc:#ffd400;--accInk:#1d1700;--out:#e5484d}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;line-height:1.05;margin:0}
+h2{font-size:28px;margin-bottom:12px}
+.band{padding-block:clamp(20px,3vw,40px);padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+header{background:var(--deep);color:#fff}
+header .wrap{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:flex-end;justify-content:space-between}
+h1{font-size:clamp(34px,6vw,52px);font-weight:800}
+.sub{color:#c6e3cc;margin:6px 0 0}
+.seg{display:flex;gap:6px;background:rgba(255,255,255,.1);padding:5px;border-radius:14px}
+.seg button{font:700 20px "Barlow Condensed",sans-serif;min-height:44px;padding:0 16px;border:0;border-radius:10px;background:transparent;color:#fff;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--acc);color:var(--accInk)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+
+.main{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px;align-items:start}
+@media(max-width:820px){.main{grid-template-columns:minmax(0,1fr)}}
+.pitch{position:relative;aspect-ratio:68/88;max-height:78vh;margin:0 auto;width:100%;border-radius:14px;overflow:hidden;
+  background:repeating-linear-gradient(180deg,var(--grass) 0 11.11%,var(--grass2) 11.11% 22.22%)}
+.pitch svg{position:absolute;inset:0;width:100%;height:100%}
+.rows{position:absolute;inset:4% 3% 3%;display:grid;grid-template-rows:repeat(5,1fr)}
+.row{display:flex;justify-content:space-evenly;align-items:center;gap:4px}
+.pl{display:flex;flex-direction:column;align-items:center;gap:3px;width:22%;max-width:110px}
+.shirt{width:clamp(38px,9vw,54px);aspect-ratio:1;border-radius:50%;background:#fff;color:var(--deep);display:grid;place-items:center;
+  font:800 clamp(17px,3.6vw,22px) "Barlow Condensed",sans-serif;box-shadow:0 3px 0 rgba(0,0,0,.25);border:3px solid var(--deep)}
+.pl.gk .shirt{background:var(--acc);color:var(--accInk)}
+.pl.new .shirt{border-color:var(--acc);box-shadow:0 0 0 3px var(--acc),0 3px 0 rgba(0,0,0,.25)}
+.pl b{font:700 clamp(14px,2.8vw,17px) "Barlow Condensed",sans-serif;color:#fff;background:rgba(0,0,0,.35);padding:0 7px;border-radius:6px;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.count{display:inline-flex;align-items:center;gap:8px;font:700 18px "Barlow Condensed",sans-serif;padding:4px 12px;border-radius:999px;background:var(--card)}
+.count.bad{background:var(--acc);color:var(--accInk)}
+.warn{background:var(--acc);color:var(--accInk);border-radius:12px;padding:10px 14px;margin:0 0 14px;font-weight:600}
+.side h3{font-size:22px;margin:18px 0 8px}
+.side h3:first-child{margin-top:0}
+.chips{display:flex;flex-wrap:wrap;gap:8px;list-style:none;padding:0;margin:0}
+.chips li{padding:6px 12px;border-radius:10px;background:var(--card);font-weight:600;border:1px solid var(--line)}
+.chips li.hatch{background:repeating-linear-gradient(-55deg,var(--card) 0 6px,light-dark(#cfd7d1,#2b3a30) 6px 8px)}
+.chg{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.chg li{display:grid;grid-template-columns:56px minmax(0,1fr);gap:4px 12px;padding:12px;border-radius:12px;background:var(--card)}
+.chg .t{grid-row:span 2;font:800 30px/1 "Barlow Condensed",sans-serif}
+.chg .in::before{content:"Entrent  ";color:var(--grass);font-weight:700}
+.chg .out::before{content:"Sortent  ";color:var(--out);font-weight:700}
+.row2{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:16px}
+.btn{font:600 16px Barlow,sans-serif;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.btn.pri{background:var(--deep);color:#fff;border-color:var(--deep)}
+.note{color:var(--mute);font-size:14px;margin:8px 0 0}
+
+.grid-band{background:var(--card)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:340px}
+th,td{padding:4px;text-align:center}
+th{font:700 17px "Barlow Condensed",sans-serif;color:var(--mute)}
+th.on{color:var(--ink)}
+td.nm{text-align:start}
+td.nm input{width:100%;font:600 16px Barlow,sans-serif;border:1px solid transparent;background:transparent;color:var(--ink);padding:8px 6px;border-radius:8px}
+td.nm input:hover{border-color:var(--line)}
+tr.grp td{text-align:start;font:700 15px "Barlow Condensed",sans-serif;color:var(--mute);padding-top:14px;border-bottom:2px solid var(--ink)}
+.cell{width:100%;min-height:44px;border-radius:8px;border:1px solid var(--line);cursor:pointer;font:600 14px Barlow,sans-serif;color:var(--ink);background:var(--bg)}
+.cell.on{background:var(--grass);border-color:var(--grass);color:#fff}
+.cell.off{background:repeating-linear-gradient(-55deg,var(--bg) 0 6px,light-dark(#9aa69e,#4a5a4f) 6px 8px);color:var(--mute)}
+.cell.cur{outline:3px solid var(--acc);outline-offset:-3px}
+td.mn{width:84px;text-align:start}
+@media(max-width:600px){td.nm{min-width:86px}td.nm input{padding:8px 2px}td.mn{width:58px}.cell{font-size:13px}}
+.bar{height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin-top:2px}
+.bar i{display:block;height:100%;background:var(--grass)}
+.mn span{font:700 17px "Barlow Condensed",sans-serif}
+
+.score{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:16px}
+.big{font:800 clamp(44px,8vw,64px)/1 "Barlow Condensed",sans-serif}
+.score .tm{font:700 20px "Barlow Condensed",sans-serif;color:var(--mute)}
+.mini{width:44px;height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:700 22px Barlow,sans-serif;cursor:pointer}
+form{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1.3fr) 90px auto;gap:8px;align-items:end}
+@media(max-width:600px){form{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+label{display:grid;gap:4px;font-size:14px;color:var(--mute);font-weight:600}
+select,input[type=number]{font:16px Barlow,sans-serif;min-height:44px;padding:0 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
+.log{width:100%;margin-top:14px}
+.log th{text-align:start}.log td{text-align:start;border-top:1px solid var(--line);padding:10px 6px}
+.log td.x{text-align:end;width:52px}
+.empty{color:var(--mute);padding:14px 0}
+pre#txt{white-space:pre-wrap;background:var(--card);padding:12px;border-radius:10px;font:14px/1.5 ui-monospace,monospace}
+@media(prefers-reduced-motion:no-preference){.cell,.seg button{transition:background .15s}}
+</style>
+</head>
+<body>
+<header class="band">
+  <div class="wrap">
+    <div>
+      <h1>Compo contre Lille Sud</h1>
+      <p class="sub">Samedi 19 décembre · 80 minutes · foot à 8</p>
+    </div>
+    <div class="seg" role="group" aria-label="Période" id="seg"></div>
+  </div>
+</header>
+
+<section class="band">
+  <div class="wrap main">
+    <div>
+      <div id="warn"></div>
+      <div class="pitch" id="pitch">
+        <svg viewBox="0 0 68 88" preserveAspectRatio="none" aria-hidden="true" fill="none" stroke="rgba(255,255,255,.8)" stroke-width=".5">
+          <rect x="2" y="2" width="64" height="84"/>
+          <line x1="2" y1="44" x2="66" y2="44"/>
+          <ellipse cx="34" cy="44" rx="7" ry="7"/>
+          <rect x="16" y="2" width="36" height="13"/><rect x="16" y="73" width="36" height="13"/>
+          <rect x="26" y="2" width="16" height="5"/><rect x="26" y="81" width="16" height="5"/>
+        </svg>
+        <div class="rows" id="rows"></div>
+      </div>
+    </div>
+    <div class="side">
+      <h3>Sur le terrain <span class="count" id="cnt"></span></h3>
+      <ul class="chips" id="field"></ul>
+      <h3>Sur le banc</h3>
+      <ul class="chips" id="bench"></ul>
+      <h3>Changements</h3>
+      <ul class="chg" id="chg"></ul>
+      <div class="row2">
+        <button class="btn pri" id="copy" type="button">Copier la compo</button>
+        <button class="btn" id="reset" type="button">Revenir à la feuille</button>
+      </div>
+      <p class="note" id="copied" role="status"></p>
+      <pre id="txt" hidden></pre>
+    </div>
+  </div>
+</section>
+
+<section class="band grid-band">
+  <div class="wrap">
+    <h2>Rotation et temps de jeu</h2>
+    <p class="note" style="margin:-4px 0 12px">Comme sur la feuille : case hachurée = banc, case pleine = sur le terrain. Touche une case pour la changer, touche un nom pour le corriger.</p>
+    <div class="scroll"><table id="tbl"></table></div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>Buteurs et passeurs</h2>
+    <div class="score">
+      <span class="tm">Nous</span><span class="big" id="sUs">0</span>
+      <span class="big">–</span>
+      <span class="big" id="sThem">0</span><span class="tm">Lille Sud</span>
+      <button class="mini" id="themMinus" type="button" aria-label="Retirer un but de Lille Sud">−</button>
+      <button class="mini" id="themPlus" type="button" aria-label="Ajouter un but de Lille Sud">+</button>
+    </div>
+    <form id="gf">
+      <label>Buteur<select id="gWho"></select></label>
+      <label>Passeur<select id="gAst"></select></label>
+      <label>Minute<input id="gMin" type="number" min="1" max="80" inputmode="numeric" placeholder="12"></label>
+      <button class="btn pri" type="submit">Ajouter le but</button>
+    </form>
+    <table class="log" id="log"></table>
+  </div>
+</section>
+
+<script>
+{
+const KEY='compo-lille-sud-v1';
+const PER=[{l:"0'–30'",a:0,b:30},{l:"30'–55'",a:30,b:55},{l:"55'–80'",a:55,b:80}];
+const GRP=['Gardien','Ligne 1','Ligne 2','Ligne 3','Ligne 4'];
+// Lu sur la feuille : 1 = case vide (sur le terrain), 0 = case hachurée (banc)
+const SHEET=[
+ ['Lyan',0,[1,1,1]],
+ ['Tarek',1,[1,1,0]],['Juvenal',1,[1,0,1]],['Tiago',1,[0,1,1]],
+ ['Jin',2,[1,0,0]],['Florian',2,[0,1,0]],['Kanan',2,[1,0,0]],['Clément',2,[0,1,0]],
+ ['Aubin',3,[1,0,0]],['Kelian',3,[0,1,0]],['Souley',3,[1,0,0]],['Louis',3,[0,1,0]],
+ ['Noaul',4,[1,0,0]],['Andreas',4,[0,1,0]]
+];
+const fresh=()=>({per:0,them:0,goals:[],pl:SHEET.map(([n,g,p],i)=>({id:'p'+i,n,g,p:p.map(Boolean)}))});
+let S;
+const load=d=>{try{const s=d&&d.pl?d:JSON.parse(localStorage.getItem(KEY));if(s&&s.pl&&s.pl.length===SHEET.length)return s}catch(e){}return fresh()};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const $=i=>document.getElementById(i);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const mins=p=>PER.reduce((t,r,k)=>t+(p.p[k]?r.b-r.a:0),0);
+const on=k=>S.pl.filter(p=>p.p[k]);
+const off=k=>S.pl.filter(p=>!p.p[k]);
+const byId=id=>S.pl.find(p=>p.id===id);
+const ini=n=>n.trim().slice(0,2).toUpperCase()||'?';
+const changes=k=>({in:S.pl.filter(p=>p.p[k]&&!p.p[k-1]),out:S.pl.filter(p=>!p.p[k]&&p.p[k-1])});
+const names=a=>a.length?a.map(p=>p.n).join(', '):'personne';
+
+function render(){
+  const k=S.per;
+  $('seg').innerHTML=PER.map((r,i)=>`<button type="button" id="per${i}" aria-pressed="${i===k}">${r.l}</button>`).join('');
+  const f=on(k),b=off(k);
+  const newIds=k?changes(k).in.map(p=>p.id):[];
+  $('rows').innerHTML=[4,3,2,1,0].map(g=>`<div class="row">${f.filter(p=>p.g===g).map(p=>
+    `<div class="pl${g===0?' gk':''}${newIds.includes(p.id)?' new':''}"><span class="shirt">${esc(ini(p.n))}</span><b>${esc(p.n)}</b></div>`).join('')}</div>`).join('');
+  const bad=f.length!==8;
+  $('cnt').textContent=f.length+' / 8';$('cnt').className='count'+(bad?' bad':'');
+  $('warn').innerHTML=bad?`<p class="warn">${f.length<8?`Seulement ${f.length} joueurs`:`${f.length} joueurs`} sur le terrain de ${PER[k].l}. Touche les cases de cette colonne dans le tableau pour compléter.</p>`:'';
+  $('field').innerHTML=f.map(p=>`<li>${esc(p.n)}</li>`).join('');
+  $('bench').innerHTML=b.length?b.map(p=>`<li class="hatch">${esc(p.n)}</li>`).join(''):'<li>Personne</li>';
+  $('chg').innerHTML=[1,2].map(i=>{const c=changes(i);return `<li><span class="t">${PER[i].a}'</span><span class="in">${esc(names(c.in))}</span><span class="out">${esc(names(c.out))}</span></li>`}).join('');
+  // tableau
+  let h=`<thead><tr><th style="text-align:start">Joueur</th>${PER.map((r,i)=>`<th class="${i===k?'on':''}">${r.l}</th>`).join('')}<th style="text-align:start">Minutes</th></tr></thead><tbody>`;
+  GRP.forEach((gn,g)=>{
+    h+=`<tr class="grp"><td colspan="5">${gn}</td></tr>`;
+    S.pl.filter(p=>p.g===g).forEach(p=>{const m=mins(p);
+      h+=`<tr><td class="nm"><input id="n-${p.id}" value="${esc(p.n)}" aria-label="Nom du joueur" autocomplete="off"></td>${p.p.map((v,i)=>
+        `<td><button type="button" class="cell ${v?'on':'off'}${i===k?' cur':''}" id="c-${p.id}-${i}" aria-pressed="${v}" aria-label="${esc(p.n)} ${PER[i].l}">${v?'Terrain':'Banc'}</button></td>`).join('')}
+        <td class="mn"><span>${m}'</span><div class="bar"><i style="width:${m/80*100}%"></i></div></td></tr>`})});
+  h+=`<tr class="grp"><td>Sur le terrain</td>${PER.map((r,i)=>{const n=on(i).length;return `<td style="text-align:center;${n!==8?'color:var(--out)':''}">${n} / 8</td>`}).join('')}<td></td></tr></tbody>`;
+  $('tbl').innerHTML=h;
+  // buts
+  const opts=S.pl.map(p=>`<option value="${p.id}">${esc(p.n)}</option>`).join('');
+  const w=$('gWho').value,a=$('gAst').value;
+  $('gWho').innerHTML=opts;$('gAst').innerHTML='<option value="">Aucun</option>'+opts;
+  if(w)$('gWho').value=w;if(a!==undefined)$('gAst').value=a;
+  $('sUs').textContent=S.goals.length;$('sThem').textContent=S.them;
+  const gs=[...S.goals].sort((x,y)=>(x.min||99)-(y.min||99));
+  $('log').innerHTML=gs.length?`<thead><tr><th>Minute</th><th>Buteur</th><th>Passeur</th><th></th></tr></thead><tbody>${gs.map(g=>
+    `<tr><td>${g.min?esc(g.min)+"'":'–'}</td><td>${esc(byId(g.who)?.n??'?')}</td><td>${esc(g.ast?byId(g.ast)?.n??'?':'–')}</td><td class="x"><button type="button" class="mini" id="del-${esc(g.id)}" aria-label="Supprimer ce but">×</button></td></tr>`).join('')}</tbody>`
+    :'<tbody><tr><td class="empty">Aucun but noté pour l’instant.</td></tr></tbody>';
+}
+function commit(){save();render()}
+
+function compoText(){
+  const t=[`Match contre Lille Sud — samedi 19 décembre (80 min)`,'',
+    `Titulaires : ${names(on(0))}`,`Remplaçants : ${names(off(0))}`];
+  [1,2].forEach(i=>{const c=changes(i);t.push(`${PER[i].a}' — entrent : ${names(c.in)} / sortent : ${names(c.out)}`)});
+  t.push('','Temps de jeu :',...S.pl.map(p=>`${p.n} ${mins(p)}'`));
+  if(S.goals.length||S.them){t.push('',`Score : ${S.goals.length} – ${S.them}`);
+    [...S.goals].sort((x,y)=>(x.min||99)-(y.min||99)).forEach(g=>t.push(`${g.min?g.min+"' ":''}${byId(g.who)?.n}${g.ast?` (passe ${byId(g.ast)?.n})`:''}`))}
+  return t.join('\n');
+}
+
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;const id=b.id;
+  if(/^per\d$/.test(id)){S.per=+id[3];commit()}
+  else if(id.startsWith('c-')){const [,pid,i]=id.split('-');const p=byId(pid);p.p[+i]=!p.p[+i];S.per=+i;commit();$(id)?.focus()}
+  else if(id.startsWith('del-')){const gid=id.slice(4);S.goals=S.goals.filter(g=>g.id!==gid);commit()}
+  else if(id==='themPlus'){S.them++;commit()}
+  else if(id==='themMinus'){S.them=Math.max(0,S.them-1);commit()}
+  else if(id==='reset'){if(b.dataset.sure){const g=S.goals,t=S.them;S=fresh();S.goals=g;S.them=t;delete b.dataset.sure;b.textContent='Revenir à la feuille';commit()}
+    else{b.dataset.sure=1;b.textContent='Sûr ? Touche encore'}}
+  else if(id==='copy'){const txt=compoText();const msg=$('copied');
+    try{navigator.clipboard.writeText(txt).then(()=>{msg.textContent='Compo copiée, prête à coller dans le groupe.';$('txt').hidden=true},
+      ()=>{msg.textContent='Copie bloquée : sélectionne le texte ci-dessous.';$('txt').textContent=txt;$('txt').hidden=false})}
+    catch(err){msg.textContent='Copie bloquée : sélectionne le texte ci-dessous.';$('txt').textContent=txt;$('txt').hidden=false}}
+});
+document.addEventListener('change',e=>{const t=e.target;if(t.id?.startsWith('n-')){const p=byId(t.id.slice(2));const v=t.value.trim();if(v){p.n=v}commit()}});
+$('gf').addEventListener('submit',e=>{e.preventDefault();const who=$('gWho').value;if(!who)return;
+  const m=parseInt($('gMin').value,10);
+  S.goals.push({id:'g'+Date.now().toString(36),who,ast:$('gAst').value===who?'':$('gAst').value,min:m>0&&m<=80?m:null});
+  $('gMin').value='';$('gAst').value='';commit()});
+
+const start=d=>{S=load(d);render()};
+window.claude?.hot?.snapshot?.(()=>S);
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??null);
+}
+</script>
+</body>
+</html>
