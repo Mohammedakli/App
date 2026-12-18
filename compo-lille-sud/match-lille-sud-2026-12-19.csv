@@ -1,16 +1,18 @@
-﻿Match;Date;Score nous;Score Lille Sud;Résultat;Joueur;Groupe;Titulaire;Périodes jouées;Minutes jouées;Buts;Minutes des buts;Passes décisives;Minutes des passes
-Contre Lille Sud;2026-12-19;0;0;Match nul;Lyam;Gardien;oui;0-80;80;0;;0;
-Contre Lille Sud;2026-12-19;0;0;Match nul;Tarek;Défenseurs;oui;0-55;55;0;;0;
-Contre Lille Sud;2026-12-19;0;0;Match nul;Juvenal;Défenseurs;oui;0-30 / 55-80;55;0;;0;
-Contre Lille Sud;2026-12-19;0;0;Match nul;Timeo;Défenseurs;non;30-80;50;0;;0;
-Contre Lille Sud;2026-12-19;0;0;Match nul;Tim;Ligne 2;oui;0-40;40;0;;0;
-Contre Lille Sud;2026-12-19;0;0;Match nul;Flo;Ligne 2;non;40-80;40;0;;0;
-Contre Lille Sud;2026-12-19;0;0;Match nul;Karam;Ligne 2;oui;0-40;40;0;;0;
-Contre Lille Sud;2026-12-19;0;0;Match nul;Clément;Ligne 2;non;40-80;40;0;;0;
-Contre Lille Sud;2026-12-19;0;0;Match nul;Aubin;Ligne 3;oui;0-40;40;0;;0;
-Contre Lille Sud;2026-12-19;0;0;Match nul;Kélian;Ligne 3;non;40-80;40;0;;0;
-Contre Lille Sud;2026-12-19;0;0;Match nul;Souley;Ligne 3;oui;0-40;40;0;;0;
-Contre Lille Sud;2026-12-19;0;0;Match nul;Louis;Ligne 3;non;40-80;40;0;;0;
-Contre Lille Sud;2026-12-19;0;0;Match nul;Noah;Ligne 4;oui;0-40;40;0;;0;
-Contre Lille Sud;2026-12-19;0;0;Match nul;Andréas;Ligne 4;non;40-80;40;0;;0;
-Contre Lille Sud;2026-12-19;0;0;Match nul;Lille Sud (adversaire);Adversaire;;;;0;;;
+﻿Match;Date;Joueur;Poste;Titulaire;Périodes jouées;Minutes jouées;Buts;Minutes des buts;Passes décisives;Minutes des passes
+Contre Lille Sud;2026-12-19;Lyam;Gardien;oui;0-80;80;0;;0;
+Contre Lille Sud;2026-12-19;Tarek;Défenseurs;oui;0-55;55;0;;0;
+Contre Lille Sud;2026-12-19;Juvenal;Défenseurs;oui;0-30 / 55-80;55;0;;0;
+Contre Lille Sud;2026-12-19;Timeo;Défenseurs;non;30-80;50;0;;0;
+Contre Lille Sud;2026-12-19;Tim;Milieux;oui;0-40;40;0;;0;
+Contre Lille Sud;2026-12-19;Flo;Milieux;non;40-80;40;0;;0;
+Contre Lille Sud;2026-12-19;Karam;Milieux;oui;0-40;40;0;;0;
+Contre Lille Sud;2026-12-19;Clément;Milieux;non;40-80;40;0;;0;
+Contre Lille Sud;2026-12-19;Aubin;Pistons;oui;0-40;40;0;;0;
+Contre Lille Sud;2026-12-19;Kélian;Pistons;non;40-80;40;0;;0;
+Contre Lille Sud;2026-12-19;Souley;Pistons;oui;0-40;40;0;;0;
+Contre Lille Sud;2026-12-19;Louis;Pistons;non;40-80;40;0;;0;
+Contre Lille Sud;2026-12-19;Noah;Attaquants;oui;0-40;40;0;;0;
+Contre Lille Sud;2026-12-19;Andréas;Attaquants;non;40-80;40;0;;0;
+Contre Lille Sud;2026-12-19;Lille Sud (adversaire);Adversaire;;;;0;;;
+
+Contre Lille Sud;2026-12-19;Score final;Nous 0 - 0 Lille Sud;Match nul
