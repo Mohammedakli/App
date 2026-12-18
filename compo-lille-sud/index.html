@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Compo contre Lille Sud</title>
-<meta name="claude:search" content="Feuille de match pour une équipe de foot à 8 : qui est sur le terrain et qui est sur le banc à chaque tranche de jeu d'un match de 80 minutes. On choisit une période pour voir le terrain, on touche les cases pour changer un joueur, et on note les buteurs, passeurs et minutes. Terrain vert avec maillots ronds, tableau de rotation hachuré comme une feuille papier.">
+<meta name="claude:search" content="Feuille de match pour une équipe de foot à 8 : qui est sur le terrain et qui est sur le banc à chaque tranche de jeu d'un match de 80 minutes. On choisit une période pour voir le terrain, on touche les cases pour changer un joueur, et on note les buteurs, passeurs et minutes, puis on télécharge les données du match en CSV. Terrain vert avec maillots ronds, tableau de rotation hachuré comme une feuille papier.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -100,7 +100,7 @@ select,input[type=number]{font:16px Barlow,sans-serif;min-height:44px;padding:0 
 .log th{text-align:start}.log td{text-align:start;border-top:1px solid var(--line);padding:10px 6px}
 .log td.x{text-align:end;width:52px}
 .empty{color:var(--mute);padding:14px 0}
-pre#txt{white-space:pre-wrap;background:var(--card);padding:12px;border-radius:10px;font:14px/1.5 ui-monospace,monospace}
+pre#txt,pre#csvTxt{white-space:pre-wrap;background:var(--card);padding:12px;border-radius:10px;font:14px/1.5 ui-monospace,monospace}
 @media(prefers-reduced-motion:no-preference){.cell,.seg button{transition:background .15s}}
 </style>
 </head>
@@ -171,6 +171,9 @@ pre#txt{white-space:pre-wrap;background:var(--card);padding:12px;border-radius:1
     </div>
     <p class="gerr" id="gErr" role="status"></p>
     <table class="log" id="log"></table>
+    <div class="row2"><button class="btn pri" id="csvBtn" type="button">Télécharger le CSV du match</button></div>
+    <p class="note" id="csvMsg" role="status">Une ligne par joueur : titulaire, périodes jouées, minutes, buts et passes décisives, plus une ligne pour les buts de Lille Sud.</p>
+    <pre id="csvTxt" hidden></pre>
   </div>
 </section>
 
@@ -256,6 +259,32 @@ function render(){
 }
 function commit(){save();render()}
 
+// CSV du match : séparateur ; et BOM pour qu'Excel en français lise bien les accents
+const span=p=>{const r=[];slots(p).forEach(([a,b],k)=>{if(!p.p[k])return;const l=r[r.length-1];if(l&&l[1]===a)l[1]=b;else r.push([a,b])});return r.map(([a,b])=>`${a}-${b}`).join(' / ')||'aucune'};
+const cq=v=>{v=String(v??'');return /[";\r\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+const mm=a=>a.map(g=>g.min?g.min+"'":'?').join(' ');
+function csvText(){
+  const M='Contre Lille Sud',D='2026-12-19',gs=sorted();
+  const H=['Match','Date','Joueur','Groupe','Titulaire','Périodes jouées','Minutes jouées','Buts','Minutes des buts','Passes décisives','Minutes des passes'];
+  const rows=S.pl.map(p=>{const b=gs.filter(g=>g.who===p.id),a=gs.filter(g=>g.ast===p.id);
+    return [M,D,p.n,GRP[p.g].n,at(p,0)?'oui':'non',span(p),mins(p),b.length,mm(b),a.length,mm(a)]});
+  const o=gs.filter(isOpp);
+  rows.push([M,D,'Lille Sud (adversaire)','Adversaire','','','',o.length,mm(o),'','']);
+  return '\ufeff'+[H,...rows].map(r=>r.map(cq).join(';')).join('\r\n')+'\r\n';
+}
+let dl=null;
+try{window.claude?.use?.('downloads')?.then(d=>{dl=d},()=>{})}catch(e){}
+function getCsv(){
+  const data=csvText(),fn='match-lille-sud-2026-12-19.csv',msg=$('csvMsg'),pre=$('csvTxt');
+  const show=t=>{msg.textContent=t;pre.textContent=data.slice(1);pre.hidden=false};
+  const copy=()=>{const t='Copie le texte ci-dessous dans un fichier .csv ou dans Excel.';
+    try{navigator.clipboard.writeText(data.slice(1)).then(()=>show('CSV copié : colle-le dans Excel ou dans un fichier .csv.'),()=>show(t))}catch(e){show(t)}};
+  if(dl){dl.save({filename:fn,data}).then(()=>{msg.textContent='CSV téléchargé : '+fn;pre.hidden=true},
+    e=>{if(e?.code==='declined')msg.textContent='Téléchargement annulé.';else if(e?.code==='rate_limited')msg.textContent='Une demande est déjà ouverte, réessaie dans un instant.';else copy()});return}
+  if(!window.claude){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'text/csv'}));a.download=fn;document.body.appendChild(a);a.click();a.remove();msg.textContent='CSV téléchargé : '+fn;return}
+  copy();
+}
+
 function compoText(){
   const t=[`Match contre Lille Sud — samedi 19 décembre (80 min)`,'',
     `Titulaires : ${names(on(0))}`,`Remplaçants : ${names(off(0))}`];
@@ -273,6 +302,7 @@ document.addEventListener('click',e=>{
     S.seg=SEG.findIndex(r=>r.a===slots(p)[+i][0]);commit();$(id)?.focus()}
   else if(id.startsWith('del-')){const gid=id.slice(4);S.goals=S.goals.filter(g=>g.id!==gid);commit()}
   else if(id==='addGoal')addGoal();
+  else if(id==='csvBtn')getCsv();
   else if(id==='reset'){if(b.dataset.sure){const g=S.goals;S=fresh();S.goals=g;delete b.dataset.sure;b.textContent='Revenir à la feuille';commit()}
     else{b.dataset.sure=1;b.textContent='Sûr ? Touche encore'}}
   else if(id==='copy'){const txt=compoText();const msg=$('copied');
