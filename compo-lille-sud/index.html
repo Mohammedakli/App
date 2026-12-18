@@ -90,8 +90,10 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .big{font:800 clamp(44px,8vw,64px)/1 "Barlow Condensed",sans-serif}
 .score .tm{font:700 20px "Barlow Condensed",sans-serif;color:var(--mute)}
 .mini{width:44px;height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:700 22px Barlow,sans-serif;cursor:pointer}
-form{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1.3fr) 90px auto;gap:8px;align-items:end}
-@media(max-width:600px){form{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.gf{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1.3fr) 90px auto;gap:8px;align-items:end}
+@media(max-width:600px){.gf{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.gerr{color:var(--out);font-weight:600;margin:8px 0 0;min-height:1.5em}
+.log td.opp{color:var(--out);font-weight:600}
 label{display:grid;gap:4px;font-size:14px;color:var(--mute);font-weight:600}
 select,input[type=number]{font:16px Barlow,sans-serif;min-height:44px;padding:0 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
 .log{width:100%;margin-top:14px}
@@ -160,15 +162,14 @@ pre#txt{white-space:pre-wrap;background:var(--card);padding:12px;border-radius:1
       <span class="tm">Nous</span><span class="big" id="sUs">0</span>
       <span class="big">–</span>
       <span class="big" id="sThem">0</span><span class="tm">Lille Sud</span>
-      <button class="mini" id="themMinus" type="button" aria-label="Retirer un but de Lille Sud">−</button>
-      <button class="mini" id="themPlus" type="button" aria-label="Ajouter un but de Lille Sud">+</button>
     </div>
-    <form id="gf">
+    <div class="gf">
       <label>Buteur<select id="gWho"></select></label>
       <label>Passeur<select id="gAst"></select></label>
       <label>Minute<input id="gMin" type="number" min="1" max="80" inputmode="numeric" placeholder="12"></label>
-      <button class="btn pri" type="submit">Ajouter le but</button>
-    </form>
+      <button class="btn pri" type="button" id="addGoal">Ajouter le but</button>
+    </div>
+    <p class="gerr" id="gErr" role="status"></p>
     <table class="log" id="log"></table>
   </div>
 </section>
@@ -199,6 +200,11 @@ const load=d=>{
   const f=fresh();
   try{const o=JSON.parse(localStorage.getItem(OLD));if(o){f.goals=Array.isArray(o.goals)?o.goals:[];f.them=+o.them||0}}catch(e){}
   return f};
+// Anciens buts adverses comptés sans minute : on les range dans la liste des buts
+const norm=s=>{s.goals=Array.isArray(s.goals)?s.goals:[];for(let i=0;i<(+s.them||0);i++)s.goals.push({id:'o'+i+Date.now().toString(36),who:'opp',ast:'',min:null});s.them=0;return s};
+const isOpp=g=>g.who==='opp';
+const who=g=>isOpp(g)?'Lille Sud':(byId(g.who)?.n??'?');
+const sorted=()=>[...S.goals].sort((x,y)=>(x.min||99)-(y.min||99));
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const $=i=>document.getElementById(i);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -239,12 +245,13 @@ function render(){
   // buts
   const opts=S.pl.map(p=>`<option value="${p.id}">${esc(p.n)}</option>`).join('');
   const w=$('gWho').value,a=$('gAst').value;
-  $('gWho').innerHTML=opts;$('gAst').innerHTML='<option value="">Aucun</option>'+opts;
-  if(w)$('gWho').value=w;$('gAst').value=a||'';
-  $('sUs').textContent=S.goals.length;$('sThem').textContent=S.them;
-  const gs=[...S.goals].sort((x,y)=>(x.min||99)-(y.min||99));
+  $('gWho').innerHTML='<option value="">Choisir…</option>'+opts+'<option value="opp">But de Lille Sud</option>';
+  $('gAst').innerHTML='<option value="">Aucun</option>'+opts;
+  $('gWho').value=w||'';$('gAst').value=a||'';$('gAst').disabled=w==='opp';
+  $('sUs').textContent=S.goals.filter(g=>!isOpp(g)).length;$('sThem').textContent=S.goals.filter(isOpp).length;
+  const gs=sorted();
   $('log').innerHTML=gs.length?`<thead><tr><th>Minute</th><th>Buteur</th><th>Passeur</th><th></th></tr></thead><tbody>${gs.map(g=>
-    `<tr><td>${g.min?esc(g.min)+"'":'–'}</td><td>${esc(byId(g.who)?.n??'?')}</td><td>${esc(g.ast?byId(g.ast)?.n??'?':'–')}</td><td class="x"><button type="button" class="mini" id="del-${esc(g.id)}" aria-label="Supprimer ce but">×</button></td></tr>`).join('')}</tbody>`
+    `<tr><td>${g.min?esc(g.min)+"'":'–'}</td><td class="${isOpp(g)?'opp':''}">${esc(who(g))}</td><td>${esc(g.ast?byId(g.ast)?.n??'?':'–')}</td><td class="x"><button type="button" class="mini" id="del-${esc(g.id)}" aria-label="Supprimer ce but">×</button></td></tr>`).join('')}</tbody>`
     :'<tbody><tr><td class="empty">Aucun but noté pour l’instant.</td></tr></tbody>';
 }
 function commit(){save();render()}
@@ -254,8 +261,8 @@ function compoText(){
     `Titulaires : ${names(on(0))}`,`Remplaçants : ${names(off(0))}`];
   SEG.slice(1).forEach((r,j)=>{const c=changes(j+1);if(c.in.length||c.out.length)t.push(`${r.a}' — entrent : ${names(c.in)} / sortent : ${names(c.out)}`)});
   t.push('','Temps de jeu :',...S.pl.map(p=>`${p.n} ${mins(p)}'`));
-  if(S.goals.length||S.them){t.push('',`Score : ${S.goals.length} – ${S.them}`);
-    [...S.goals].sort((x,y)=>(x.min||99)-(y.min||99)).forEach(g=>t.push(`${g.min?g.min+"' ":''}${byId(g.who)?.n}${g.ast?` (passe ${byId(g.ast)?.n})`:''}`))}
+  if(S.goals.length){t.push('',`Score : ${S.goals.filter(g=>!isOpp(g)).length} – ${S.goals.filter(isOpp).length} (Lille Sud)`);
+    sorted().forEach(g=>t.push(`${g.min?g.min+"' ":''}${who(g)}${g.ast?` (passe ${byId(g.ast)?.n})`:''}`))}
   return t.join('\n');
 }
 
@@ -265,21 +272,26 @@ document.addEventListener('click',e=>{
   else if(id.startsWith('c-')){const [,pid,i]=id.split('-');const p=byId(pid);p.p[+i]=!p.p[+i];
     S.seg=SEG.findIndex(r=>r.a===slots(p)[+i][0]);commit();$(id)?.focus()}
   else if(id.startsWith('del-')){const gid=id.slice(4);S.goals=S.goals.filter(g=>g.id!==gid);commit()}
-  else if(id==='themPlus'){S.them++;commit()}
-  else if(id==='themMinus'){S.them=Math.max(0,S.them-1);commit()}
-  else if(id==='reset'){if(b.dataset.sure){const g=S.goals,t=S.them;S=fresh();S.goals=g;S.them=t;delete b.dataset.sure;b.textContent='Revenir à la feuille';commit()}
+  else if(id==='addGoal')addGoal();
+  else if(id==='reset'){if(b.dataset.sure){const g=S.goals;S=fresh();S.goals=g;delete b.dataset.sure;b.textContent='Revenir à la feuille';commit()}
     else{b.dataset.sure=1;b.textContent='Sûr ? Touche encore'}}
   else if(id==='copy'){const txt=compoText();const msg=$('copied');
     const fail=()=>{msg.textContent='Copie bloquée : sélectionne le texte ci-dessous.';$('txt').textContent=txt;$('txt').hidden=false};
     try{navigator.clipboard.writeText(txt).then(()=>{msg.textContent='Compo copiée, prête à coller dans le groupe.';$('txt').hidden=true},fail)}catch(err){fail()}}
 });
-document.addEventListener('change',e=>{const t=e.target;if(t.id?.startsWith('n-')){const p=byId(t.id.slice(2));const v=t.value.trim();if(v){p.n=v}commit()}});
-$('gf').addEventListener('submit',e=>{e.preventDefault();const who=$('gWho').value;if(!who)return;
-  const m=parseInt($('gMin').value,10);
-  S.goals.push({id:'g'+Date.now().toString(36),who,ast:$('gAst').value===who?'':$('gAst').value,min:m>0&&m<=80?m:null});
-  $('gMin').value='';$('gAst').value='';commit()});
+document.addEventListener('change',e=>{const t=e.target;if(t.id==='gWho'){$('gAst').disabled=t.value==='opp';$('gErr').textContent=''}if(t.id?.startsWith('n-')){const p=byId(t.id.slice(2));const v=t.value.trim();if(v){p.n=v}commit()}});
+// Pas de <form> : le cadre de Claude bloque l'envoi des formulaires
+function addGoal(){
+  const w=$('gWho').value,err=$('gErr');
+  if(!w){err.textContent='Choisis le buteur.';$('gWho').focus();return}
+  const raw=$('gMin').value.trim(),m=parseInt(raw,10);
+  if(raw&&!(m>=1&&m<=80)){err.textContent='La minute doit être entre 1 et 80.';$('gMin').focus();return}
+  const a=w==='opp'||$('gAst').value===w?'':$('gAst').value;
+  S.goals.push({id:'g'+Date.now().toString(36),who:w,ast:a,min:raw?m:null});
+  err.textContent='';$('gWho').value='';$('gAst').value='';$('gMin').value='';commit()}
+$('gMin').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();addGoal()}});
 
-const start=d=>{S=load(d);render()};
+const start=d=>{S=norm(load(d));render()};
 window.claude?.hot?.snapshot?.(()=>S);
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??null);
 }
