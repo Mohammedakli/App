@@ -25,8 +25,8 @@ header{background:var(--deep);color:#fff}
 header .wrap{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:flex-end;justify-content:space-between}
 h1{font-size:clamp(34px,6vw,52px);font-weight:800}
 .sub{color:#c6e3cc;margin:6px 0 0}
-.seg{display:flex;gap:6px;background:rgba(255,255,255,.1);padding:5px;border-radius:14px}
-.seg button{font:700 20px "Barlow Condensed",sans-serif;min-height:44px;padding:0 16px;border:0;border-radius:10px;background:transparent;color:#fff;cursor:pointer}
+.seg{display:flex;flex-wrap:wrap;gap:4px;background:rgba(255,255,255,.1);padding:5px;border-radius:14px}
+.seg button{font:700 19px "Barlow Condensed",sans-serif;min-height:44px;padding:0 12px;border:0;border-radius:10px;background:transparent;color:#fff;cursor:pointer}
 .seg button[aria-pressed=true]{background:var(--acc);color:var(--accInk)}
 button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 
@@ -62,24 +62,29 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .note{color:var(--mute);font-size:14px;margin:8px 0 0}
 
 .grid-band{background:var(--card)}
-.scroll{overflow-x:auto}
-table{border-collapse:collapse;width:100%;min-width:340px}
-th,td{padding:4px;text-align:center}
-th{font:700 17px "Barlow Condensed",sans-serif;color:var(--mute)}
-th.on{color:var(--ink)}
-td.nm{text-align:start}
-td.nm input{width:100%;font:600 16px Barlow,sans-serif;border:1px solid transparent;background:transparent;color:var(--ink);padding:8px 6px;border-radius:8px}
-td.nm input:hover{border-color:var(--line)}
-tr.grp td{text-align:start;font:700 15px "Barlow Condensed",sans-serif;color:var(--mute);padding-top:14px;border-bottom:2px solid var(--ink)}
-.cell{width:100%;min-height:44px;border-radius:8px;border:1px solid var(--line);cursor:pointer;font:600 14px Barlow,sans-serif;color:var(--ink);background:var(--bg)}
+.tl{display:grid;gap:6px}
+.tr{display:grid;grid-template-columns:112px minmax(0,1fr) 70px;gap:8px;align-items:center}
+.cells{display:flex;gap:4px}
+.cells>*{min-width:0}
+.gh{margin-top:14px;padding-bottom:4px;border-bottom:2px solid var(--ink)}
+.gh b,.tot b{font:700 16px "Barlow Condensed",sans-serif;color:var(--mute)}
+.gh .cells span{font:700 16px "Barlow Condensed",sans-serif;color:var(--mute);text-align:center}
+.gh .cells span.on{color:var(--ink)}
+.nm{width:100%;font:600 16px Barlow,sans-serif;border:1px solid transparent;background:transparent;color:var(--ink);padding:8px 6px;border-radius:8px}
+.nm:hover{border-color:var(--line)}
+.cell{min-height:44px;border-radius:8px;border:1px solid var(--line);cursor:pointer;font:600 14px Barlow,sans-serif;color:var(--ink);background:var(--bg);padding:0 2px}
 .cell.on{background:var(--grass);border-color:var(--grass);color:#fff}
 .cell.off{background:repeating-linear-gradient(-55deg,var(--bg) 0 6px,light-dark(#9aa69e,#4a5a4f) 6px 8px);color:var(--mute)}
 .cell.cur{outline:3px solid var(--acc);outline-offset:-3px}
-td.mn{width:84px;text-align:start}
-@media(max-width:600px){td.nm{min-width:86px}td.nm input{padding:8px 2px}td.mn{width:58px}.cell{font-size:13px}}
+.tot{margin-top:8px;padding-top:8px;border-top:2px solid var(--ink)}
+.tot .cells span{text-align:center;font:700 16px "Barlow Condensed",sans-serif}
+.tot .cells span.bad{color:var(--out)}
+@media(max-width:600px){.tr{grid-template-columns:80px minmax(0,1fr) 44px;gap:6px}.nm{padding:8px 2px}.cell{font-size:13px}}
 .bar{height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin-top:2px}
 .bar i{display:block;height:100%;background:var(--grass)}
 .mn span{font:700 17px "Barlow Condensed",sans-serif}
+.log{border-collapse:collapse}
+.log th{font:700 17px "Barlow Condensed",sans-serif;color:var(--mute)}
 
 .score{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:16px}
 .big{font:800 clamp(44px,8vw,64px)/1 "Barlow Condensed",sans-serif}
@@ -143,8 +148,8 @@ pre#txt{white-space:pre-wrap;background:var(--card);padding:12px;border-radius:1
 <section class="band grid-band">
   <div class="wrap">
     <h2>Rotation et temps de jeu</h2>
-    <p class="note" style="margin:-4px 0 12px">Comme sur la feuille : case hachurée = banc, case pleine = sur le terrain. Touche une case pour la changer, touche un nom pour le corriger.</p>
-    <div class="scroll"><table id="tbl"></table></div>
+    <p class="note" style="margin:-4px 0 12px">Comme sur la feuille : case hachurée = banc, case pleine = sur le terrain. Les défenseurs tournent en 0–30 / 30–55 / 55–80, les autres en 0–40 / 40–80. Touche une case pour la changer, touche un nom pour le corriger.</p>
+    <div class="tl" id="tbl"></div>
   </div>
 </section>
 
@@ -170,59 +175,72 @@ pre#txt{white-space:pre-wrap;background:var(--card);padding:12px;border-radius:1
 
 <script>
 {
-const KEY='compo-lille-sud-v1';
-const PER=[{l:"0'–30'",a:0,b:30},{l:"30'–55'",a:30,b:55},{l:"55'–80'",a:55,b:80}];
-const GRP=['Gardien','Ligne 1','Ligne 2','Ligne 3','Ligne 4'];
+const KEY='compo-lille-sud-v2',OLD='compo-lille-sud-v1';
+// Tranches de chaque groupe : les défenseurs tournent en 0-30/30-55/55-80, les autres en 0-40/40-80
+const D3=[[0,30],[30,55],[55,80]],H2=[[0,40],[40,80]];
+const GRP=[{n:'Gardien',s:H2},{n:'Défenseurs',s:D3},{n:'Ligne 2',s:H2},{n:'Ligne 3',s:H2},{n:'Ligne 4',s:H2}];
+// Moments du match où l'équipe change : 0, 30, 40, 55, 80
+const CUT=[0,30,40,55,80];
+const SEG=CUT.slice(0,-1).map((a,i)=>({a,b:CUT[i+1],l:`${a}'–${CUT[i+1]}'`}));
 // Lu sur la feuille : 1 = case vide (sur le terrain), 0 = case hachurée (banc)
 const SHEET=[
- ['Lyan',0,[1,1,1]],
- ['Tarek',1,[1,1,0]],['Juvenal',1,[1,0,1]],['Tiago',1,[0,1,1]],
- ['Jin',2,[1,0,0]],['Florian',2,[0,1,0]],['Kanan',2,[1,0,0]],['Clément',2,[0,1,0]],
- ['Aubin',3,[1,0,0]],['Kelian',3,[0,1,0]],['Souley',3,[1,0,0]],['Louis',3,[0,1,0]],
- ['Noaul',4,[1,0,0]],['Andreas',4,[0,1,0]]
+ ['Lyan',0,[1,1]],
+ ['Tarek',1,[1,1,0]],['Juvenal',1,[1,0,1]],['Timeo',1,[0,1,1]],
+ ['Jin',2,[1,0]],['Florian',2,[0,1]],['Kanan',2,[1,0]],['Clément',2,[0,1]],
+ ['Aubin',3,[1,0]],['Kelian',3,[0,1]],['Souley',3,[1,0]],['Louis',3,[0,1]],
+ ['Noaul',4,[1,0]],['Andreas',4,[0,1]]
 ];
-const fresh=()=>({per:0,them:0,goals:[],pl:SHEET.map(([n,g,p],i)=>({id:'p'+i,n,g,p:p.map(Boolean)}))});
+const fresh=()=>({seg:0,them:0,goals:[],pl:SHEET.map(([n,g,p],i)=>({id:'p'+i,n,g,p:p.map(Boolean)}))});
 let S;
-const load=d=>{try{const s=d&&d.pl?d:JSON.parse(localStorage.getItem(KEY));if(s&&s.pl&&s.pl.length===SHEET.length)return s}catch(e){}return fresh()};
+const ok=s=>s&&Array.isArray(s.pl)&&s.pl.length===SHEET.length&&s.pl.every((p,i)=>p.p.length===GRP[SHEET[i][1]].s.length);
+const load=d=>{
+  if(ok(d))return d;
+  try{const s=JSON.parse(localStorage.getItem(KEY));if(ok(s))return s}catch(e){}
+  const f=fresh();
+  try{const o=JSON.parse(localStorage.getItem(OLD));if(o){f.goals=Array.isArray(o.goals)?o.goals:[];f.them=+o.them||0}}catch(e){}
+  return f};
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const $=i=>document.getElementById(i);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const mins=p=>PER.reduce((t,r,k)=>t+(p.p[k]?r.b-r.a:0),0);
-const on=k=>S.pl.filter(p=>p.p[k]);
-const off=k=>S.pl.filter(p=>!p.p[k]);
+const slots=p=>GRP[p.g].s;
+const mins=p=>slots(p).reduce((t,[a,b],k)=>t+(p.p[k]?b-a:0),0);
+const at=(p,k)=>{const m=SEG[k].a;const i=slots(p).findIndex(([a,b])=>m>=a&&m<b);return p.p[i]};
+const on=k=>S.pl.filter(p=>at(p,k));
+const off=k=>S.pl.filter(p=>!at(p,k));
 const byId=id=>S.pl.find(p=>p.id===id);
 const ini=n=>n.trim().slice(0,2).toUpperCase()||'?';
-const changes=k=>({in:S.pl.filter(p=>p.p[k]&&!p.p[k-1]),out:S.pl.filter(p=>!p.p[k]&&p.p[k-1])});
+const changes=k=>({in:S.pl.filter(p=>at(p,k)&&!at(p,k-1)),out:S.pl.filter(p=>!at(p,k)&&at(p,k-1))});
 const names=a=>a.length?a.map(p=>p.n).join(', '):'personne';
+const inSeg=([a,b],k)=>SEG[k].a>=a&&SEG[k].a<b;
 
 function render(){
-  const k=S.per;
-  $('seg').innerHTML=PER.map((r,i)=>`<button type="button" id="per${i}" aria-pressed="${i===k}">${r.l}</button>`).join('');
+  const k=S.seg;
+  $('seg').innerHTML=SEG.map((r,i)=>`<button type="button" id="per${i}" aria-pressed="${i===k}">${r.l}</button>`).join('');
   const f=on(k),b=off(k);
   const newIds=k?changes(k).in.map(p=>p.id):[];
   $('rows').innerHTML=[4,3,2,1,0].map(g=>`<div class="row">${f.filter(p=>p.g===g).map(p=>
     `<div class="pl${g===0?' gk':''}${newIds.includes(p.id)?' new':''}"><span class="shirt">${esc(ini(p.n))}</span><b>${esc(p.n)}</b></div>`).join('')}</div>`).join('');
   const bad=f.length!==8;
   $('cnt').textContent=f.length+' / 8';$('cnt').className='count'+(bad?' bad':'');
-  $('warn').innerHTML=bad?`<p class="warn">${f.length<8?`Seulement ${f.length} joueurs`:`${f.length} joueurs`} sur le terrain de ${PER[k].l}. Touche les cases de cette colonne dans le tableau pour compléter.</p>`:'';
+  $('warn').innerHTML=bad?`<p class="warn">${f.length} joueurs sur le terrain de ${SEG[k].l} au lieu de 8. Corrige les cases dans le tableau de rotation.</p>`:'';
   $('field').innerHTML=f.map(p=>`<li>${esc(p.n)}</li>`).join('');
   $('bench').innerHTML=b.length?b.map(p=>`<li class="hatch">${esc(p.n)}</li>`).join(''):'<li>Personne</li>';
-  $('chg').innerHTML=[1,2].map(i=>{const c=changes(i);return `<li><span class="t">${PER[i].a}'</span><span class="in">${esc(names(c.in))}</span><span class="out">${esc(names(c.out))}</span></li>`}).join('');
-  // tableau
-  let h=`<thead><tr><th style="text-align:start">Joueur</th>${PER.map((r,i)=>`<th class="${i===k?'on':''}">${r.l}</th>`).join('')}<th style="text-align:start">Minutes</th></tr></thead><tbody>`;
-  GRP.forEach((gn,g)=>{
-    h+=`<tr class="grp"><td colspan="5">${gn}</td></tr>`;
+  $('chg').innerHTML=SEG.slice(1).map((r,j)=>{const c=changes(j+1);return (c.in.length||c.out.length)?`<li><span class="t">${r.a}'</span><span class="in">${esc(names(c.in))}</span><span class="out">${esc(names(c.out))}</span></li>`:''}).join('')||'<li>Aucun changement.</li>';
+  // rotation : largeur des cases proportionnelle aux minutes
+  let h='';
+  GRP.forEach((G,g)=>{
+    h+=`<div class="tr gh"><b>${G.n}</b><div class="cells">${G.s.map(s=>`<span style="flex:${s[1]-s[0]}" class="${inSeg(s,k)?'on':''}">${s[0]}–${s[1]}</span>`).join('')}</div><b>Min.</b></div>`;
     S.pl.filter(p=>p.g===g).forEach(p=>{const m=mins(p);
-      h+=`<tr><td class="nm"><input id="n-${p.id}" value="${esc(p.n)}" aria-label="Nom du joueur" autocomplete="off"></td>${p.p.map((v,i)=>
-        `<td><button type="button" class="cell ${v?'on':'off'}${i===k?' cur':''}" id="c-${p.id}-${i}" aria-pressed="${v}" aria-label="${esc(p.n)} ${PER[i].l}">${v?'Terrain':'Banc'}</button></td>`).join('')}
-        <td class="mn"><span>${m}'</span><div class="bar"><i style="width:${m/80*100}%"></i></div></td></tr>`})});
-  h+=`<tr class="grp"><td>Sur le terrain</td>${PER.map((r,i)=>{const n=on(i).length;return `<td style="text-align:center;${n!==8?'color:var(--out)':''}">${n} / 8</td>`}).join('')}<td></td></tr></tbody>`;
+      h+=`<div class="tr"><input class="nm" id="n-${p.id}" value="${esc(p.n)}" aria-label="Nom du joueur" autocomplete="off"><div class="cells">${p.p.map((v,i)=>{const s=G.s[i];
+        return `<button type="button" style="flex:${s[1]-s[0]}" class="cell ${v?'on':'off'}${inSeg(s,k)?' cur':''}" id="c-${p.id}-${i}" aria-pressed="${v}" aria-label="${esc(p.n)} ${s[0]}–${s[1]}">${v?'Terrain':'Banc'}</button>`}).join('')}</div>
+        <div class="mn"><span>${m}'</span><div class="bar"><i style="width:${m/80*100}%"></i></div></div></div>`})});
+  h+=`<div class="tr tot"><b>Sur le terrain</b><div class="cells">${SEG.map((r,i)=>{const n=on(i).length;return `<span style="flex:${r.b-r.a}" class="${n!==8?'bad':''}" title="${r.l}">${n}</span>`}).join('')}</div><b>/ 8</b></div>`;
   $('tbl').innerHTML=h;
   // buts
   const opts=S.pl.map(p=>`<option value="${p.id}">${esc(p.n)}</option>`).join('');
   const w=$('gWho').value,a=$('gAst').value;
   $('gWho').innerHTML=opts;$('gAst').innerHTML='<option value="">Aucun</option>'+opts;
-  if(w)$('gWho').value=w;if(a!==undefined)$('gAst').value=a;
+  if(w)$('gWho').value=w;$('gAst').value=a||'';
   $('sUs').textContent=S.goals.length;$('sThem').textContent=S.them;
   const gs=[...S.goals].sort((x,y)=>(x.min||99)-(y.min||99));
   $('log').innerHTML=gs.length?`<thead><tr><th>Minute</th><th>Buteur</th><th>Passeur</th><th></th></tr></thead><tbody>${gs.map(g=>
@@ -234,7 +252,7 @@ function commit(){save();render()}
 function compoText(){
   const t=[`Match contre Lille Sud — samedi 19 décembre (80 min)`,'',
     `Titulaires : ${names(on(0))}`,`Remplaçants : ${names(off(0))}`];
-  [1,2].forEach(i=>{const c=changes(i);t.push(`${PER[i].a}' — entrent : ${names(c.in)} / sortent : ${names(c.out)}`)});
+  SEG.slice(1).forEach((r,j)=>{const c=changes(j+1);if(c.in.length||c.out.length)t.push(`${r.a}' — entrent : ${names(c.in)} / sortent : ${names(c.out)}`)});
   t.push('','Temps de jeu :',...S.pl.map(p=>`${p.n} ${mins(p)}'`));
   if(S.goals.length||S.them){t.push('',`Score : ${S.goals.length} – ${S.them}`);
     [...S.goals].sort((x,y)=>(x.min||99)-(y.min||99)).forEach(g=>t.push(`${g.min?g.min+"' ":''}${byId(g.who)?.n}${g.ast?` (passe ${byId(g.ast)?.n})`:''}`))}
@@ -243,17 +261,17 @@ function compoText(){
 
 document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;const id=b.id;
-  if(/^per\d$/.test(id)){S.per=+id[3];commit()}
-  else if(id.startsWith('c-')){const [,pid,i]=id.split('-');const p=byId(pid);p.p[+i]=!p.p[+i];S.per=+i;commit();$(id)?.focus()}
+  if(/^per\d$/.test(id)){S.seg=+id[3];commit()}
+  else if(id.startsWith('c-')){const [,pid,i]=id.split('-');const p=byId(pid);p.p[+i]=!p.p[+i];
+    S.seg=SEG.findIndex(r=>r.a===slots(p)[+i][0]);commit();$(id)?.focus()}
   else if(id.startsWith('del-')){const gid=id.slice(4);S.goals=S.goals.filter(g=>g.id!==gid);commit()}
   else if(id==='themPlus'){S.them++;commit()}
   else if(id==='themMinus'){S.them=Math.max(0,S.them-1);commit()}
   else if(id==='reset'){if(b.dataset.sure){const g=S.goals,t=S.them;S=fresh();S.goals=g;S.them=t;delete b.dataset.sure;b.textContent='Revenir à la feuille';commit()}
     else{b.dataset.sure=1;b.textContent='Sûr ? Touche encore'}}
   else if(id==='copy'){const txt=compoText();const msg=$('copied');
-    try{navigator.clipboard.writeText(txt).then(()=>{msg.textContent='Compo copiée, prête à coller dans le groupe.';$('txt').hidden=true},
-      ()=>{msg.textContent='Copie bloquée : sélectionne le texte ci-dessous.';$('txt').textContent=txt;$('txt').hidden=false})}
-    catch(err){msg.textContent='Copie bloquée : sélectionne le texte ci-dessous.';$('txt').textContent=txt;$('txt').hidden=false}}
+    const fail=()=>{msg.textContent='Copie bloquée : sélectionne le texte ci-dessous.';$('txt').textContent=txt;$('txt').hidden=false};
+    try{navigator.clipboard.writeText(txt).then(()=>{msg.textContent='Compo copiée, prête à coller dans le groupe.';$('txt').hidden=true},fail)}catch(err){fail()}}
 });
 document.addEventListener('change',e=>{const t=e.target;if(t.id?.startsWith('n-')){const p=byId(t.id.slice(2));const v=t.value.trim();if(v){p.n=v}commit()}});
 $('gf').addEventListener('submit',e=>{e.preventDefault();const who=$('gWho').value;if(!who)return;
