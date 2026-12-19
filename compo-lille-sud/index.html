@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Compo contre Lille Sud</title>
-<meta name="claude:search" content="Feuille de match pour une équipe de foot à 8 : qui est sur le terrain et qui est sur le banc à chaque tranche de jeu d'un match de 80 minutes. On choisit une période pour voir le terrain, on touche les cases pour changer un joueur, et on note les buteurs, passeurs et minutes, puis on télécharge les données et le résultat du match en Excel ou en CSV. Une partie montre aussi les placements sur corner offensif et les tireurs de coups francs selon l’endroit, sur un demi-terrain. Terrain vert avec maillots ronds, tableau de rotation hachuré comme une feuille papier.">
+<meta name="claude:search" content="Feuille de match pour une équipe de foot à 8 : qui est sur le terrain et qui est sur le banc à chaque tranche de jeu d'un match de 80 minutes. On choisit une période pour voir le terrain, on touche les cases pour changer un joueur, et on note les buteurs, passeurs et minutes, puis on télécharge les données et le résultat du match en Excel ou en CSV. Une fiche récap regroupe tout sur une page. Une partie montre aussi les placements sur corner offensif et les tireurs de coups francs selon l’endroit, sur un demi-terrain. Terrain vert avec maillots ronds, tableau de rotation hachuré comme une feuille papier.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -58,8 +58,8 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .chg{list-style:none;padding:0;margin:0;display:grid;gap:10px}
 .chg li{display:grid;grid-template-columns:56px minmax(0,1fr);gap:4px 12px;padding:12px;border-radius:12px;background:var(--card)}
 .chg .t{grid-row:span 2;font:800 30px/1 "Barlow Condensed",sans-serif}
-.chg .in::before{content:"Entrent  ";color:var(--grass);font-weight:700}
-.chg .out::before{content:"Sortent  ";color:var(--out);font-weight:700}
+.chgl .in::before,.chg .in::before{content:"Entrent  ";color:var(--grass);font-weight:700}
+.chgl .out::before,.chg .out::before{content:"Sortent  ";color:var(--out);font-weight:700}
 .row2{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:16px}
 .btn{font:600 16px Barlow,sans-serif;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
 .btn.pri{background:var(--deep);color:#fff;border-color:var(--deep)}
@@ -105,6 +105,22 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .log{border-collapse:collapse}
 .log th{font:700 17px "Barlow Condensed",sans-serif;color:var(--mute)}
 
+.hbtn{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:10px;background:#fff;color:var(--deep);font:700 19px "Barlow Condensed",sans-serif;text-decoration:none}
+.hside{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.fscore{display:flex;align-items:center;gap:12px;flex-wrap:wrap;font:800 clamp(30px,6vw,44px)/1 "Barlow Condensed",sans-serif}
+.fscore small{font:700 20px "Barlow Condensed",sans-serif;color:#c6e3cc}
+.fgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:18px;align-items:start}
+.fc{background:var(--card);border-radius:14px;padding:16px}
+.fc h3{font-size:24px;margin:0 0 10px}
+.fc ul{list-style:none;padding:0;margin:0;display:grid;gap:6px}
+.fc li b{font-weight:700}
+.fc .zn{display:block;font-weight:600}
+.fc .sub2{color:var(--mute);font-size:15px}
+.fc .pitch{max-height:none;margin-bottom:12px}
+.tj{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px}
+.tj .g{grid-column:1/-1;font:700 15px "Barlow Condensed",sans-serif;color:var(--mute);margin-top:8px;border-bottom:1px solid var(--line)}
+.tj .g:first-child{margin-top:0}
+.tj .m{font:700 17px "Barlow Condensed",sans-serif;text-align:end}
 .score{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:16px}
 .big{font:800 clamp(44px,8vw,64px)/1 "Barlow Condensed",sans-serif}
 .score .tm{font:700 20px "Barlow Condensed",sans-serif;color:var(--mute)}
@@ -112,6 +128,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .gf{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1.3fr) 90px auto;gap:8px;align-items:end}
 @media(max-width:600px){.gf{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
 .gerr{color:var(--out);font-weight:600;margin:8px 0 0;min-height:1.5em}
+.out2{color:var(--out);font-weight:600}
 .log td.opp{color:var(--out);font-weight:600}
 label{display:grid;gap:4px;font-size:14px;color:var(--mute);font-weight:600}
 select,input[type=number]{font:16px Barlow,sans-serif;min-height:44px;padding:0 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
@@ -119,18 +136,22 @@ select,input[type=number]{font:16px Barlow,sans-serif;min-height:44px;padding:0 
 .log th{text-align:start}.log td{text-align:start;border-top:1px solid var(--line);padding:10px 6px}
 .log td.x{text-align:end;width:52px}
 .empty{color:var(--mute);padding:14px 0}
-pre#txt,pre#csvTxt{white-space:pre-wrap;background:var(--card);padding:12px;border-radius:10px;font:14px/1.5 ui-monospace,monospace}
+pre#txt,pre#csvTxt,pre#fTxt{white-space:pre-wrap;background:var(--card);padding:12px;border-radius:10px;font:14px/1.5 ui-monospace,monospace}
 @media(prefers-reduced-motion:no-preference){.cell,.seg button{transition:background .15s}}
 </style>
 </head>
 <body>
+<div id="app">
 <header class="band">
   <div class="wrap">
     <div>
       <h1>Compo contre Lille Sud</h1>
       <p class="sub">Samedi 19 décembre · 80 minutes · foot à 8</p>
     </div>
-    <div class="seg" role="group" aria-label="Période" id="seg"></div>
+    <div class="hside">
+      <div class="seg" role="group" aria-label="Période" id="seg"></div>
+      <a class="hbtn" href="#fiche">Fiche récap</a>
+    </div>
   </div>
 </header>
 
@@ -217,6 +238,31 @@ pre#txt,pre#csvTxt{white-space:pre-wrap;background:var(--card);padding:12px;bord
     <pre id="csvTxt" hidden></pre>
   </div>
 </section>
+</div>
+
+<div id="fiche" hidden>
+<header class="band">
+  <div class="wrap">
+    <div>
+      <h1>SCSN – Lille Sud</h1>
+      <p class="sub">Fiche récap · samedi 19 décembre · 80 minutes · foot à 8</p>
+    </div>
+    <div class="fscore" id="fScore"></div>
+  </div>
+</header>
+<section class="band">
+  <div class="wrap">
+    <div class="fgrid" id="fBody"></div>
+    <div class="row2">
+      <button class="btn" id="back" type="button">Retour à l’appli</button>
+      <button class="btn pri" id="copyAll" type="button">Copier la fiche</button>
+      <button class="btn" id="xlsBtn2" type="button">Fichier Excel complet</button>
+    </div>
+    <p class="note" id="fMsg" role="status"></p>
+    <pre id="fTxt" hidden></pre>
+  </div>
+</section>
+</div>
 
 <script>
 {
@@ -303,6 +349,32 @@ function drawSP(id,L,k){
       return i===c?`<b>${t}</b>`:t}).join(' · ')}</span></li>`}).join('');
 }
 
+// Terrain : attaquant, puis piston-milieux-piston, défenseurs, gardien
+function pitchHTML(k,newIds=[]){
+  const f=on(k),fg=g=>f.filter(p=>p.g===g),pis=fg(3);
+  return [fg(4),[pis[0],...fg(2),...pis.slice(1)].filter(Boolean),fg(1),fg(0)].map(l=>`<div class="row">${l.map(p=>
+    `<div class="pl${p.g===0?' gk':''}${newIds.includes(p.id)?' new':''}"><span class="shirt${ini(p.n).length>2?' sm':''}">${esc(ini(p.n))}</span><b>${esc(p.n)}</b></div>`).join('')}</div>`).join('');
+}
+// Joueurs d'une consigne, périodes identiques regroupées : « 0–55 Tarek · 55–80 Timeo »
+const spans=sp=>{const r=[];sp.s.forEach(([a,b],i)=>{const l=r[r.length-1];if(l&&l.id===sp.p[i]&&l.b===a)l.b=b;else r.push({a,b,id:sp.p[i]})});return r};
+const spText=sp=>spans(sp).map(x=>`${x.a}–${x.b} ${byId(x.id).n}`).join(' · ');
+function renderFiche(){
+  const sc=score(),col=sc.u>sc.t?'w':sc.u<sc.t?'l':'d';
+  $('fScore').innerHTML=`<span>${sc.u} – ${sc.t}</span><span class="res ${col}">${sc.r}</span>`;
+  const chg=SEG.slice(1).map((r,j)=>{const c=changes(j+1);return (c.in.length||c.out.length)?`<li><b>${r.a}'</b> · <span class="in">${esc(names(c.in))}</span><br><span class="out">${esc(names(c.out))}</span></li>`:''}).join('');
+  const tj=GRP.map((G,g)=>`<span class="g">${G.n}</span>`+S.pl.filter(p=>p.g===g).map(p=>`<span>${esc(p.n)} <span class="sub2">${esc(span(p))}</span></span><span class="m">${mins(p)}'</span>`).join('')).join('');
+  const li=L=>L.map(sp=>`<li><span class="zn">${esc(sp.z)}</span><span class="sub2">${esc(spText(sp))}</span></li>`).join('');
+  const gs=sorted();
+  $('fBody').innerHTML=`
+  <div class="fc"><h3>Compo de départ</h3><div class="pitch">${$('pitch').querySelector('svg').outerHTML}<div class="rows">${pitchHTML(0)}</div></div>
+    <p class="sub2"><b>Remplaçants :</b> ${esc(names(off(0)))}</p></div>
+  <div class="fc"><h3>Changements</h3><ul class="chgl">${chg||'<li>Aucun changement.</li>'}</ul>
+    <h3 style="margin-top:18px">Temps de jeu</h3><div class="tj">${tj}</div></div>
+  <div class="fc"><h3>Corner offensif</h3><ul>${li(CORNER)}</ul><p class="note">Tireur du corner : pas indiqué sur la feuille.</p></div>
+  <div class="fc"><h3>Coups francs : tireur selon l’endroit</h3><ul>${li(FK)}</ul></div>
+  <div class="fc"><h3>Buteurs et passeurs</h3><ul>${gs.length?gs.map(g=>`<li><b>${g.min?esc(g.min)+"'":'–'}</b> ${isOpp(g)?'<span class="out2">But de Lille Sud</span>':esc(who(g))+(g.ast?` <span class="sub2">(passe ${esc(byId(g.ast)?.n??'?')})</span>`:'')}</li>`).join(''):'<li class="sub2">Aucun but noté.</li>'}</ul></div>`;
+}
+
 function render(){
   const k=S.seg;
   $('spSeg').innerHTML=SEG.map((r,i)=>`<button type="button" id="sp-per${i}" aria-pressed="${i===k}">${r.l}</button>`).join('');
@@ -310,10 +382,7 @@ function render(){
   $('seg').innerHTML=SEG.map((r,i)=>`<button type="button" id="per${i}" aria-pressed="${i===k}">${r.l}</button>`).join('');
   const f=on(k),b=off(k);
   const newIds=k?changes(k).in.map(p=>p.id):[];
-  const fg=g=>f.filter(p=>p.g===g),pis=fg(3);
-  const pitchRows=[fg(4),[pis[0],...fg(2),...pis.slice(1)].filter(Boolean),fg(1),fg(0)];
-  $('rows').innerHTML=pitchRows.map(l=>`<div class="row">${l.map(p=>
-    `<div class="pl${p.g===0?' gk':''}${newIds.includes(p.id)?' new':''}"><span class="shirt${ini(p.n).length>2?' sm':''}">${esc(ini(p.n))}</span><b>${esc(p.n)}</b></div>`).join('')}</div>`).join('');
+  $('rows').innerHTML=pitchHTML(k,newIds);
   const bad=f.length!==8;
   $('cnt').textContent=f.length+' / 8';$('cnt').className='count'+(bad?' bad':'');
   $('warn').innerHTML=bad?`<p class="warn">${f.length} joueurs sur le terrain de ${SEG[k].l} au lieu de 8. Corrige les cases dans le tableau de rotation.</p>`:'';
@@ -330,6 +399,7 @@ function render(){
         <div class="mn"><span>${m}'</span><div class="bar"><i style="width:${m/80*100}%"></i></div></div></div>`})});
   h+=`<div class="tr tot"><b>Sur le terrain</b><div class="cells">${SEG.map((r,i)=>{const n=on(i).length;return `<span style="flex:${r.b-r.a}" class="${n!==8?'bad':''}" title="${r.l}">${n}</span>`}).join('')}</div><b>/ 8</b></div>`;
   $('tbl').innerHTML=h;
+  renderFiche();
   // buts
   const opts=S.pl.map(p=>`<option value="${p.id}">${esc(p.n)}</option>`).join('');
   const w=$('gWho').value,a=$('gAst').value;
@@ -368,7 +438,7 @@ const loadXL=()=>xlP||(xlP=new Promise((ok,ko)=>{if(window.ExcelJS)return ok(win
 const fill=c=>({type:'pattern',pattern:'solid',fgColor:{argb:c}});
 const edge={style:'thin',color:{argb:'FFD0D7D2'}},box={top:edge,left:edge,bottom:edge,right:edge};
 async function xlsxBlob(){
-  const X=await loadXL(),wb=new X.Workbook(),ws=wb.addWorksheet('Contre Lille Sud');
+  const X=await loadXL(),wb=new X.Workbook(),ws=wb.addWorksheet('Joueurs et score');
   const sc=score(),o=sorted().filter(isOpp);
   ws.columns=[24,13,10,17,15,7,17,16,18].map(width=>({width}));
   ws.addRow(['Contre Lille Sud — samedi 19 décembre 2026 — 80 minutes']).font={bold:true,size:14};
@@ -388,12 +458,30 @@ async function xlsxBlob(){
   const sr=ws.addRow(['Score final',`SCSN ${sc.u} – ${sc.t} Lille Sud`,'','',sc.r]);
   ws.mergeCells(sr.number,2,sr.number,4);sr.height=26;
   [1,2,5].forEach(i=>{const c=sr.getCell(i);c.fill=fill(bg);c.font={bold:true,size:14,color:{argb:ink}};c.alignment={vertical:'middle'}});
+  // Feuille « Rotation » : terrain / banc à chaque moment du match
+  const w2=wb.addWorksheet('Rotation');
+  w2.columns=[18,13,...SEG.map(()=>11),10].map(width=>({width}));
+  const h2=w2.addRow(['Joueur','Poste',...SEG.map(r=>r.l),'Minutes']);
+  h2.eachCell(c=>{c.font={bold:true,color:{argb:'FFFFFFFF'}};c.fill=fill('FF11401F');c.border=box});
+  S.pl.forEach(p=>{const r=w2.addRow([p.n,GRP[p.g].n,...SEG.map((x,j)=>at(p,j)?'Terrain':'Banc'),mins(p)]);
+    r.eachCell({includeEmpty:true},c=>{c.border=box;if(c.value==='Terrain'){c.fill=fill('FF2F8A3E');c.font={bold:true,color:{argb:'FFFFFFFF'}}}else if(c.value==='Banc'){c.fill=fill('FFE4E8E5');c.font={color:{argb:'FF56645A'}}}})});
+  const tr=w2.addRow(['Sur le terrain','',...SEG.map((x,j)=>on(j).length),'']);tr.font={bold:true};
+  // Feuille « Consignes » : compo, changements, coups de pied arrêtés
+  const w3=wb.addWorksheet('Consignes');
+  w3.columns=[{width:40},{width:56}];
+  w3.addRow(['SCSN – Lille Sud — samedi 19 décembre 2026 — 80 minutes']).font={bold:true,size:14};
+  const sec=t=>{w3.addRow([]);const r=w3.addRow([t,'']);[1,2].forEach(i=>{const c=r.getCell(i);c.fill=fill('FF11401F');c.font={bold:true,color:{argb:'FFFFFFFF'}}})};
+  const kv=(a,b)=>{const r=w3.addRow([a,b]);r.getCell(1).font={bold:true};r.getCell(2).alignment={wrapText:true};r.eachCell({includeEmpty:true},c=>{c.border=box})};
+  sec('Compo');kv('Titulaires',names(on(0)));kv('Remplaçants',names(off(0)));
+  SEG.slice(1).forEach((r,j)=>{const c=changes(j+1);if(c.in.length||c.out.length)kv(`Changement à ${r.a}'`,`Entrent : ${names(c.in)} / Sortent : ${names(c.out)}`)});
+  sec('Corner offensif');CORNER.forEach(sp=>kv(sp.z,spText(sp)));kv('Tireur du corner','Pas indiqué sur la feuille');
+  sec('Coups francs : tireur selon l’endroit');FK.forEach(sp=>kv(sp.z,spText(sp)));
   return new Blob([await wb.xlsx.writeBuffer()]);
 }
 let dl=null;
 try{window.claude?.use?.('downloads')?.then(d=>{dl=d},()=>{})}catch(e){}
-async function offer(kind){
-  const msg=$('csvMsg'),pre=$('csvTxt');pre.hidden=true;
+async function offer(kind,mi='csvMsg',pi='csvTxt'){
+  const msg=$(mi),pre=$(pi);pre.hidden=true;
   let data,fn=FN+'.'+kind;
   if(kind==='csv')data=csvText();
   else{msg.textContent='Préparation du fichier Excel…';
@@ -408,10 +496,12 @@ async function offer(kind){
 }
 
 function compoText(){
-  const t=[`Match contre Lille Sud — samedi 19 décembre (80 min)`,'',
+  const t=[`SCSN – Lille Sud — samedi 19 décembre (80 min)`,'',
     `Titulaires : ${names(on(0))}`,`Remplaçants : ${names(off(0))}`];
   SEG.slice(1).forEach((r,j)=>{const c=changes(j+1);if(c.in.length||c.out.length)t.push(`${r.a}' — entrent : ${names(c.in)} / sortent : ${names(c.out)}`)});
   t.push('','Temps de jeu :',...S.pl.map(p=>`${p.n} ${mins(p)}'`));
+  t.push('','Corner offensif :',...CORNER.map(sp=>`- ${sp.z} : ${spText(sp)}`),'(tireur du corner pas indiqué)');
+  t.push('','Coups francs, tireur selon l’endroit :',...FK.map(sp=>`- ${sp.z} : ${spText(sp)}`));
   if(S.goals.length){const sc=score();t.push('',`Résultat : ${sc.r}, SCSN ${sc.u} – ${sc.t} Lille Sud`);
     sorted().forEach(g=>t.push(`${g.min?g.min+"' ":''}${who(g)}${g.ast?` (passe ${byId(g.ast)?.n})`:''}`))}
   return t.join('\n');
@@ -426,6 +516,11 @@ document.addEventListener('click',e=>{
   else if(id==='addGoal')addGoal();
   else if(id==='csvBtn')offer('csv');
   else if(id==='xlsBtn')offer('xlsx');
+  else if(id==='xlsBtn2')offer('xlsx','fMsg','fTxt');
+  else if(id==='back')location.hash='';
+  else if(id==='copyAll'){const txt=compoText(),msg=$('fMsg'),pre=$('fTxt');
+    const fail=()=>{msg.textContent='Copie bloquée : sélectionne le texte ci-dessous.';pre.textContent=txt;pre.hidden=false};
+    try{navigator.clipboard.writeText(txt).then(()=>{msg.textContent='Fiche copiée, prête à coller dans le groupe.';pre.hidden=true},fail)}catch(err){fail()}}
   else if(id==='reset'){if(b.dataset.sure){const g=S.goals;S=fresh();S.goals=g;delete b.dataset.sure;b.textContent='Revenir à la feuille';commit()}
     else{b.dataset.sure=1;b.textContent='Sûr ? Touche encore'}}
   else if(id==='copy'){const txt=compoText();const msg=$('copied');
@@ -445,7 +540,10 @@ function addGoal(){
 $('gMin').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();addGoal()}});
 
 $('cornerSvg').innerHTML=MARKS;$('fkSvg').innerHTML=MARKS+ZONES;
-const start=d=>{S=norm(load(d));render();setTimeout(()=>loadXL().catch(()=>{}),300)};
+// Deux vues : l'appli, et la fiche récap sur #fiche
+const route=()=>{const f=location.hash==='#fiche';$('app').hidden=f;$('fiche').hidden=!f;scrollTo(0,0)};
+addEventListener('hashchange',route);
+const start=d=>{S=norm(load(d));render();route();setTimeout(()=>loadXL().catch(()=>{}),300)};
 window.claude?.hot?.snapshot?.(()=>S);
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??null);
 }
