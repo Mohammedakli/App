@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Compo contre Lille Sud</title>
-<meta name="claude:search" content="Feuille de match pour une équipe de foot à 8 : qui est sur le terrain et qui est sur le banc à chaque tranche de jeu d'un match de 80 minutes. On choisit une période pour voir le terrain, on touche les cases pour changer un joueur, et on note les buteurs, passeurs et minutes, puis on télécharge les données et le résultat du match en Excel ou en CSV. Une fiche récap regroupe tout sur une page. Une partie montre aussi les placements sur corner offensif et les tireurs de coups francs selon l’endroit, sur un demi-terrain. Terrain vert avec maillots ronds, tableau de rotation hachuré comme une feuille papier.">
+<meta name="claude:search" content="Feuille de match pour une équipe de foot à 8 : qui est sur le terrain et qui est sur le banc à chaque tranche de jeu d'un match de 80 minutes. On choisit une période pour voir le terrain, on touche les cases pour changer un joueur, et on lance le chrono des deux mi-temps et on note buteurs et passeurs, la minute se remplit toute seule, puis on télécharge les données et le résultat du match en Excel ou en CSV. Une fiche récap regroupe tout sur une page. Une partie montre aussi les placements sur corner offensif et les tireurs de coups francs selon l’endroit, sur un demi-terrain. Terrain vert avec maillots ronds, tableau de rotation hachuré comme une feuille papier.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -126,6 +126,18 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .tj .g{grid-column:1/-1;font:700 15px "Barlow Condensed",sans-serif;color:var(--mute);margin-top:8px;border-bottom:1px solid var(--line)}
 .tj .g:first-child{margin-top:0}
 .tj .m{font:700 17px "Barlow Condensed",sans-serif;text-align:end}
+.clock{position:sticky;top:0;z-index:5;background:#0a2614;color:#fff;padding-block:10px;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+.clock.soon{background:var(--acc);color:var(--accInk)}
+.clk{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center}
+.ctime{display:flex;align-items:baseline;gap:10px;margin-inline-end:auto}
+.ctime b{font:800 clamp(34px,7vw,46px)/1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums}
+.ctime span{font:700 18px "Barlow Condensed",sans-serif;opacity:.85}
+.cbtns{display:flex;flex-wrap:wrap;gap:6px}
+.clock .btn{border-color:transparent}
+.clock .btn.pri{background:var(--acc);color:var(--accInk)}
+.clock.soon .btn.pri{background:var(--deep);color:#fff}
+.clock .mini{background:rgba(255,255,255,.14);color:inherit;border-color:transparent;font-size:16px;width:auto;padding:0 10px}
+.cnext{flex-basis:100%;margin:0;font-size:15px;font-weight:600}
 .score{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:16px}
 .big{font:800 clamp(44px,8vw,64px)/1 "Barlow Condensed",sans-serif}
 .score .tm{font:700 20px "Barlow Condensed",sans-serif;color:var(--mute)}
@@ -159,6 +171,21 @@ pre#txt,pre#csvTxt,pre#fTxt{white-space:pre-wrap;background:var(--card);padding:
     </div>
   </div>
 </header>
+
+<div class="clock band" id="clock">
+  <div class="wrap clk">
+    <div class="ctime"><b id="cTime">00:00</b><span id="cPh">Avant le match</span></div>
+    <div class="cbtns">
+      <button class="btn pri" id="clkMain" type="button">Coup d’envoi</button>
+      <button class="btn" id="clkEnd" type="button" hidden>Fin de la 1re mi-temps</button>
+      <button class="btn" id="goGoal" type="button">Noter un but</button>
+      <button class="mini" id="clkMinus" type="button" aria-label="Retirer une minute au chrono">−1 min</button>
+      <button class="mini" id="clkPlus" type="button" aria-label="Ajouter une minute au chrono">+1 min</button>
+      <button class="mini" id="clkReset" type="button">Remettre à zéro</button>
+    </div>
+    <p class="cnext" id="cNext"></p>
+  </div>
+</div>
 
 <section class="band">
   <div class="wrap main">
@@ -221,7 +248,7 @@ pre#txt,pre#csvTxt,pre#fTxt{white-space:pre-wrap;background:var(--card);padding:
   </div>
 </section>
 
-<section class="band grid-band">
+<section class="band grid-band" id="buts">
   <div class="wrap">
     <h2>Buteurs et passeurs</h2>
     <div class="score">
@@ -233,7 +260,7 @@ pre#txt,pre#csvTxt,pre#fTxt{white-space:pre-wrap;background:var(--card);padding:
     <div class="gf">
       <label>Buteur<select id="gWho"></select></label>
       <label>Passeur<select id="gAst"></select></label>
-      <label>Minute<input id="gMin" type="number" min="1" max="80" inputmode="numeric" placeholder="12"></label>
+      <label>Minute<input id="gMin" type="number" min="1" max="80" inputmode="numeric" placeholder="auto"></label>
       <button class="btn pri" type="button" id="addGoal">Ajouter le but</button>
     </div>
     <p class="gerr" id="gErr" role="status"></p>
@@ -428,7 +455,7 @@ function render(){
     `<tr><td>${g.min?esc(g.min)+"'":'–'}</td><td class="${isOpp(g)?'opp':''}">${esc(who(g))}</td><td>${esc(g.ast?byId(g.ast)?.n??'?':'–')}</td><td class="x"><button type="button" class="mini" id="del-${esc(g.id)}" aria-label="Supprimer ce but">×</button></td></tr>`).join('')}</tbody>`
     :'<tbody><tr><td class="empty">Aucun but noté pour l’instant.</td></tr></tbody>';
 }
-function commit(){save();render()}
+function commit(){save();render();tick()}
 
 // Export du match. CSV : séparateur ; et BOM pour qu'Excel en français lise bien les accents
 const span=p=>{const r=[];slots(p).forEach(([a,b],k)=>{if(!p.p[k])return;const l=r[r.length-1];if(l&&l[1]===a)l[1]=b;else r.push([a,b])});return r.map(([a,b])=>`${a}-${b}`).join(' / ')||'aucune'};
@@ -530,6 +557,8 @@ document.addEventListener('click',e=>{
     S.seg=SEG.findIndex(r=>r.a===slots(p)[+i][0]);commit();$(id)?.focus()}
   else if(id.startsWith('del-')){const gid=id.slice(4);S.goals=S.goals.filter(g=>g.id!==gid);commit()}
   else if(id==='addGoal')addGoal();
+  else if(id.startsWith('clk'))clockAction(id,b);
+  else if(id==='goGoal'){$('buts').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});setTimeout(()=>$('gWho').focus({preventScroll:true}),400)}
   else if(id==='csvBtn')offer('csv');
   else if(id==='xlsBtn')offer('xlsx');
   else if(id==='xlsBtn2')offer('xlsx','fMsg','fTxt');
@@ -544,6 +573,53 @@ document.addEventListener('click',e=>{
     try{navigator.clipboard.writeText(txt).then(()=>{msg.textContent='Compo copiée, prête à coller dans le groupe.';$('txt').hidden=true},fail)}catch(err){fail()}}
 });
 document.addEventListener('change',e=>{const t=e.target;if(t.id==='gWho'){$('gAst').disabled=t.value==='opp';$('gErr').textContent=''}if(t.id?.startsWith('n-')){const p=byId(t.id.slice(2));const v=t.value.trim();if(v){p.n=v}commit()}});
+// Chrono du match : 2 mi-temps de 40 min. ph 0 avant, 1 1re mi-temps, 2 mi-temps, 3 2e mi-temps, 4 fin.
+// On garde l'heure de départ, donc le chrono continue si l'écran se verrouille ou si la page se recharge.
+const HALF=40;
+const clk=()=>S.clk||(S.clk={ph:0,acc:0,t0:null});
+const secs=()=>{const c=clk();return c.acc+(c.t0?(Date.now()-c.t0)/1000:0)};
+const inHalf=()=>{const ph=clk().ph;return ph===1||ph===3};
+const base=()=>clk().ph>=2?HALF:0;
+// Minute en cours, façon foot : de 0:00 à 0:59 c'est la 1re minute ; le temps additionnel compte comme 40' ou 80'
+const clockMin=()=>inHalf()?Math.min(base()+HALF,base()+Math.floor(secs()/60)+1):null;
+const mmss=t=>`${String(Math.floor(t/60)).padStart(2,'0')}:${String(Math.floor(t%60)).padStart(2,'0')}`;
+let lastAuto=-1;
+function tick(){
+  if(!S)return;
+  const c=clk(),e=secs(),run=!!c.t0;
+  const over=inHalf()&&e>HALF*60;
+  $('cTime').textContent=c.ph===0?'00:00':c.ph===2?'40:00':c.ph===4?'80:00':(over?`${base()+HALF}:00 +${mmss(e-HALF*60)}`:mmss(base()*60+e));
+  $('cPh').textContent=['Avant le match','1re mi-temps','Mi-temps','2e mi-temps','Match terminé'][c.ph]+(inHalf()&&!run?' · en pause':'');
+  const mb=$('clkMain');mb.hidden=c.ph===4;
+  mb.textContent=c.ph===0?'Coup d’envoi':c.ph===2?'Lancer la 2e mi-temps':run?'Pause':'Reprendre';
+  $('clkEnd').hidden=!inHalf();$('clkEnd').textContent=c.ph===1?'Fin de la 1re mi-temps':'Fin du match';
+  $('clkMinus').hidden=$('clkPlus').hidden=!inHalf();
+  $('clkReset').hidden=c.ph===0||run;
+  $('gMin').placeholder=inHalf()?`auto : ${clockMin()}'`:'auto';
+  // prochain changement de joueurs
+  // pendant le temps additionnel on reste sur la fin de la mi-temps en cours
+  const now=c.ph===0?0:c.ph===2?HALF:c.ph===4?80:base()+Math.min(e/60,HALF-0.01);
+  const nx=SEG.findIndex((r,j)=>j>0&&(r.a>now||(c.ph===2&&r.a===HALF)));
+  let txt='Plus de changement prévu.',soon=false;
+  if(c.ph===4)txt='Match terminé. Pense à télécharger le fichier Excel.';
+  else if(nx>0){const ch=changes(nx),r=SEG[nx];const who=`entrent ${names(ch.in)} · sortent ${names(ch.out)}`;
+    if(c.ph===2)txt=`Changements de la mi-temps : ${who}`;
+    else{const d=r.a-now;soon=inHalf()&&d<=1;txt=r.a===HALF?`À la mi-temps : ${who}`:soon?`Changement à ${r.a}', prépare-le : ${who}`:`Prochain changement à ${r.a}'${c.ph?` (dans ${Math.ceil(d)} min)`:''} : ${who}`}}
+  $('cNext').textContent=txt;$('clock').classList.toggle('soon',soon);
+  // la compo affichée suit le chrono
+  if(run){const k=SEG.findIndex(r=>now>=r.a&&now<r.b);if(k>=0&&k!==lastAuto){lastAuto=k;if(S.seg!==k){S.seg=k;commit()}}}
+}
+function clockAction(id,b){
+  const c=clk();
+  if(id==='clkMain'){if(c.ph===0||c.ph===2){c.ph++;c.acc=0;c.t0=Date.now()}else if(c.t0){c.acc=secs();c.t0=null}else c.t0=Date.now()}
+  else if(id==='clkEnd'){c.acc=0;c.t0=null;c.ph++;if(c.ph===2){S.seg=SEG.findIndex(r=>r.a===HALF)}}
+  else if(id==='clkMinus'){c.acc=Math.max(-(c.t0?(Date.now()-c.t0)/1000:0),c.acc-60)}
+  else if(id==='clkPlus'){c.acc+=60}
+  else if(id==='clkReset'){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Sûr ? Touche encore';return}
+    delete b.dataset.sure;b.textContent='Remettre à zéro';S.clk={ph:0,acc:0,t0:null};lastAuto=-1}
+  commit();tick();
+}
+
 // Pas de <form> : le cadre de Claude bloque l'envoi des formulaires
 function addGoal(){
   const w=$('gWho').value,err=$('gErr');
@@ -551,15 +627,16 @@ function addGoal(){
   const raw=$('gMin').value.trim(),m=parseInt(raw,10);
   if(raw&&!(m>=1&&m<=80)){err.textContent='La minute doit être entre 1 et 80.';$('gMin').focus();return}
   const a=w==='opp'||$('gAst').value===w?'':$('gAst').value;
-  S.goals.push({id:'g'+Date.now().toString(36),who:w,ast:a,min:raw?m:null});
+  S.goals.push({id:'g'+Date.now().toString(36),who:w,ast:a,min:raw?m:clockMin()});
   err.textContent='';$('gWho').value='';$('gAst').value='';$('gMin').value='';commit()}
 $('gMin').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();addGoal()}});
 
 $('cornerSvg').innerHTML=MARKS;$('fkSvg').innerHTML=MARKS+ZONES;
 // Deux vues : l'appli, et la fiche récap sur #fiche
-const route=()=>{const f=location.hash==='#fiche';$('app').hidden=f;$('fiche').hidden=!f;scrollTo(0,0)};
+let view=null;
+const route=()=>{const f=location.hash==='#fiche';$('app').hidden=f;$('fiche').hidden=!f;if(view!==null&&view!==f)scrollTo(0,0);view=f};
 addEventListener('hashchange',route);
-const start=d=>{S=norm(load(d));render();route();setTimeout(()=>loadXL().catch(()=>{}),300)};
+const start=d=>{S=norm(load(d));render();route();tick();setInterval(tick,1000);setTimeout(()=>loadXL().catch(()=>{}),300)};
 window.claude?.hot?.snapshot?.(()=>S);
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??null);
 }
