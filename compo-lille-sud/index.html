@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Compo contre Lille Sud</title>
-<meta name="claude:search" content="Feuille de match pour une équipe de foot à 8 : qui est sur le terrain et qui est sur le banc à chaque tranche de jeu d'un match de 80 minutes. On choisit une période pour voir le terrain, on touche les cases pour changer un joueur, et on note les buteurs, passeurs et minutes, puis on télécharge les données et le résultat du match en Excel ou en CSV. Terrain vert avec maillots ronds, tableau de rotation hachuré comme une feuille papier.">
+<meta name="claude:search" content="Feuille de match pour une équipe de foot à 8 : qui est sur le terrain et qui est sur le banc à chaque tranche de jeu d'un match de 80 minutes. On choisit une période pour voir le terrain, on touche les cases pour changer un joueur, et on note les buteurs, passeurs et minutes, puis on télécharge les données et le résultat du match en Excel ou en CSV. Une partie montre aussi les placements sur corner offensif et les tireurs de coups francs selon l’endroit, sur un demi-terrain. Terrain vert avec maillots ronds, tableau de rotation hachuré comme une feuille papier.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -66,6 +66,21 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .note{color:var(--mute);font-size:14px;margin:8px 0 0}
 
 .grid-band{background:var(--card)}
+.sp-seg{background:var(--card);margin:0 0 18px;width:max-content;max-width:100%}
+.sp-seg button{color:var(--ink)}
+.sp-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px}
+@media(max-width:820px){.sp-grid{grid-template-columns:minmax(0,1fr)}}
+.sp-h{font-size:24px;margin:0 0 10px}
+.half{position:relative;aspect-ratio:68/52.5;border-radius:14px;overflow:hidden;background:repeating-linear-gradient(180deg,var(--grass) 0 10%,var(--grass2) 10% 20%)}
+.half svg,.tags{position:absolute;inset:0;width:100%;height:100%}
+.tag{position:absolute;transform:translate(var(--tx),-50%);background:#fff;color:var(--deep);font:700 clamp(13px,2.6vw,16px)/1.2 "Barlow Condensed",sans-serif;padding:3px 7px;border-radius:7px;white-space:nowrap;box-shadow:0 2px 0 rgba(0,0,0,.25)}
+.tag.bench{background:var(--acc);color:var(--accInk)}
+.sp-list{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:6px}
+.sp-list li{padding:8px 12px;border-radius:10px;background:var(--card)}
+.sp-list .zn{display:block;font-weight:600}
+.sp-list .who{color:var(--mute);font-size:15px}
+.sp-list .who b{color:var(--ink)}
+.sp-list .off{color:var(--out);font-weight:600}
 .tl{display:grid;gap:6px}
 .tr{display:grid;grid-template-columns:112px minmax(0,1fr) 70px;gap:8px;align-items:center}
 .cells{display:flex;gap:4px}
@@ -159,7 +174,28 @@ pre#txt,pre#csvTxt{white-space:pre-wrap;background:var(--card);padding:12px;bord
   </div>
 </section>
 
-<section class="band">
+<section class="band" id="cpa">
+  <div class="wrap">
+    <h2>Coups de pied arrêtés</h2>
+    <div class="seg sp-seg" id="spSeg" role="group" aria-label="Période"></div>
+    <div class="sp-grid">
+      <div>
+        <h3 class="sp-h">Corner offensif</h3>
+        <div class="half"><svg id="cornerSvg" viewBox="0 0 68 52.5" preserveAspectRatio="none" aria-hidden="true"></svg><div class="tags" id="cornerTags"></div></div>
+        <p class="note">La feuille ne dit pas qui tire le corner : les 7 joueurs de champ ont une place.</p>
+        <ul class="sp-list" id="cornerList"></ul>
+      </div>
+      <div>
+        <h3 class="sp-h">Coups francs : le tireur selon l’endroit</h3>
+        <div class="half"><svg id="fkSvg" viewBox="0 0 68 52.5" preserveAspectRatio="none" aria-hidden="true"></svg><div class="tags" id="fkTags"></div></div>
+        <p class="note">Les pointillés séparent les zones. Le nom affiché est le tireur pour la période choisie ; en jaune, il est sur le banc à ce moment-là.</p>
+        <ul class="sp-list" id="fkList"></ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band grid-band">
   <div class="wrap">
     <h2>Buteurs et passeurs</h2>
     <div class="score">
@@ -232,8 +268,45 @@ const changes=k=>({in:S.pl.filter(p=>at(p,k)&&!at(p,k-1)),out:S.pl.filter(p=>!at
 const names=a=>a.length?a.map(p=>p.n).join(', '):'personne';
 const inSeg=([a,b],k)=>SEG[k].a>=a&&SEG[k].a<b;
 
+// Coups de pied arrêtés, lus sur les deux schémas (but en haut, mètres sur un demi-terrain de 68 × 52,5).
+// ①②(③) = le joueur de chaque période : 0-40/40-80, ou 0-30/30-55/55-80 pour les défenseurs.
+const CORNER=[
+ {x:18,y:3,z:'Sur la ligne de but, à gauche du but',s:H2,p:['p6','p7']},
+ {x:26,y:11,z:'Hauteur du point de penalty, à gauche',s:D3,p:['p1','p1','p3']},
+ {x:34,y:4.5,z:'Devant le gardien',s:H2,p:['p12','p13']},
+ {x:42,y:11,z:'Hauteur du point de penalty, à droite',s:D3,p:['p2','p3','p2']},
+ {x:50,y:3,z:'Sur la ligne de but, à droite du but',s:H2,p:['p10','p11']},
+ {x:34,y:20,z:'À l’entrée de la surface',s:H2,p:['p8','p9']},
+ {x:34,y:40,z:'En couverture, en retrait',s:H2,p:['p4','p5']}
+];
+const FK=[
+ {x:5,y:4,z:'Coin gauche, près de la ligne de but',s:H2,p:['p8','p7']},
+ {x:6,y:19,z:'Côté gauche, à hauteur de la surface',s:H2,p:['p8','p5']},
+ {x:24,y:23,z:'Devant la surface, à gauche',s:H2,p:['p8','p13']},
+ {x:44,y:23,z:'Devant la surface, à droite',s:H2,p:['p10','p2']},
+ {x:62,y:19,z:'Côté droit, à hauteur de la surface',s:H2,p:['p10','p2']},
+ {x:63,y:4,z:'Coin droit, près de la ligne de but',s:H2,p:['p10','p11']},
+ {x:17,y:45,z:'Loin du but, côté gauche',s:D3,p:['p1','p1','p3']},
+ {x:51,y:45,z:'Loin du but, côté droit',s:D3,p:['p2','p1','p2']}
+];
+const MARKS='<g fill="none" stroke="rgba(255,255,255,.85)" stroke-width=".35"><rect x=".5" y=".5" width="67" height="52"/><rect x="13.84" y=".5" width="40.32" height="16"/><rect x="24.84" y=".5" width="18.32" height="5"/><path d="M26.69 16.5A9.15 9.15 0 0 0 41.31 16.5M24.85 52.5A9.15 9.15 0 0 1 43.15 52.5"/></g><line x1="30.34" y1=".6" x2="37.66" y2=".6" stroke="#fff" stroke-width="1.2"/><circle cx="34" cy="11" r=".5" fill="#fff"/>';
+const ZONES='<path d="M0 11H13.84M54.16 11H68M13.84 16.5L9 33M54.16 16.5L59 33M34 16.5V52.5M0 33Q34 45 68 33" fill="none" stroke="rgba(255,255,255,.9)" stroke-width=".4" stroke-dasharray="1.4 1.2"/>';
+const slotOf=(sp,k)=>sp.s.findIndex(([a,b])=>SEG[k].a>=a&&SEG[k].a<b);
+function drawSP(id,L,k){
+  $(id+'Tags').innerHTML=L.map(sp=>{const p=byId(sp.p[slotOf(sp,k)]),b=!at(p,k),x=sp.x/68*100;
+    return `<span class="tag${b?' bench':''}" style="left:${x}%;top:${sp.y/52.5*100}%;--tx:${x<15?'-12%':x>85?'-88%':'-50%'}" title="${esc(sp.z)}${b?' : sur le banc':''}">${esc(p.n)}</span>`}).join('');
+  $(id+'List').innerHTML=L.map(sp=>{const c=slotOf(sp,k);
+    return `<li><span class="zn">${esc(sp.z)}</span><span class="who">${sp.s.map(([a,b],i)=>{const p=byId(sp.p[i]);
+      // signale une période où ce joueur est sur le banc
+      const off=SEG.map((r,j)=>j).filter(j=>SEG[j].a>=a&&SEG[j].a<b&&!at(p,j)).map(j=>SEG[j].l);
+      const t=`${a}–${b} ${esc(p.n)}${off.length?` <span class="off">(sur le banc ${off.join(', ')})</span>`:''}`;
+      return i===c?`<b>${t}</b>`:t}).join(' · ')}</span></li>`}).join('');
+}
+
 function render(){
   const k=S.seg;
+  $('spSeg').innerHTML=SEG.map((r,i)=>`<button type="button" id="sp-per${i}" aria-pressed="${i===k}">${r.l}</button>`).join('');
+  drawSP('corner',CORNER,k);drawSP('fk',FK,k);
   $('seg').innerHTML=SEG.map((r,i)=>`<button type="button" id="per${i}" aria-pressed="${i===k}">${r.l}</button>`).join('');
   const f=on(k),b=off(k);
   const newIds=k?changes(k).in.map(p=>p.id):[];
@@ -346,7 +419,7 @@ function compoText(){
 
 document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;const id=b.id;
-  if(/^per\d$/.test(id)){S.seg=+id[3];commit()}
+  if(/^(sp-)?per\d$/.test(id)){S.seg=+id.slice(-1);commit()}
   else if(id.startsWith('c-')){const [,pid,i]=id.split('-');const p=byId(pid);p.p[+i]=!p.p[+i];
     S.seg=SEG.findIndex(r=>r.a===slots(p)[+i][0]);commit();$(id)?.focus()}
   else if(id.startsWith('del-')){const gid=id.slice(4);S.goals=S.goals.filter(g=>g.id!==gid);commit()}
@@ -371,6 +444,7 @@ function addGoal(){
   err.textContent='';$('gWho').value='';$('gAst').value='';$('gMin').value='';commit()}
 $('gMin').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();addGoal()}});
 
+$('cornerSvg').innerHTML=MARKS;$('fkSvg').innerHTML=MARKS+ZONES;
 const start=d=>{S=norm(load(d));render();setTimeout(()=>loadXL().catch(()=>{}),300)};
 window.claude?.hot?.snapshot?.(()=>S);
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??null);
