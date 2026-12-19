@@ -163,7 +163,7 @@ pre#txt,pre#csvTxt{white-space:pre-wrap;background:var(--card);padding:12px;bord
   <div class="wrap">
     <h2>Buteurs et passeurs</h2>
     <div class="score">
-      <span class="tm">Nous</span><span class="big" id="sUs">0</span>
+      <span class="tm">SCSN</span><span class="big" id="sUs">0</span>
       <span class="big">–</span>
       <span class="big" id="sThem">0</span><span class="tm">Lille Sud</span>
       <span class="res" id="sRes" role="status"></span>
@@ -284,7 +284,7 @@ function csvText(){
   const M='Contre Lille Sud',D='2026-12-19',sc=score(),o=sorted().filter(isOpp);
   const rows=[['Match','Date',...HEAD],...lines().map(l=>[M,D,...l.row]),
     [M,D,'Lille Sud (adversaire)','Adversaire','','','',o.length,mm(o),'',''],[],
-    [M,D,'Score final',`Nous ${sc.u} - ${sc.t} Lille Sud`,sc.r]];
+    [M,D,'Score final',`SCSN ${sc.u} - ${sc.t} Lille Sud`,sc.r]];
   return '\ufeff'+rows.map(r=>r.map(cq).join(';')).join('\r\n')+'\r\n';
 }
 // Excel avec couleurs : ExcelJS chargé à l'avance depuis jsDelivr
@@ -312,7 +312,7 @@ async function xlsxBlob(){
   ws.addRow([]);
   // score en bas : vert victoire, orange nul, rouge défaite
   const [bg,ink]=sc.u>sc.t?['FF2F8A3E','FFFFFFFF']:sc.u<sc.t?['FFE5484D','FFFFFFFF']:['FFF59E0B','FF1D1300'];
-  const sr=ws.addRow(['Score final',`Nous ${sc.u} – ${sc.t} Lille Sud`,'','',sc.r]);
+  const sr=ws.addRow(['Score final',`SCSN ${sc.u} – ${sc.t} Lille Sud`,'','',sc.r]);
   ws.mergeCells(sr.number,2,sr.number,4);sr.height=26;
   [1,2,5].forEach(i=>{const c=sr.getCell(i);c.fill=fill(bg);c.font={bold:true,size:14,color:{argb:ink}};c.alignment={vertical:'middle'}});
   return new Blob([await wb.xlsx.writeBuffer()]);
@@ -339,7 +339,7 @@ function compoText(){
     `Titulaires : ${names(on(0))}`,`Remplaçants : ${names(off(0))}`];
   SEG.slice(1).forEach((r,j)=>{const c=changes(j+1);if(c.in.length||c.out.length)t.push(`${r.a}' — entrent : ${names(c.in)} / sortent : ${names(c.out)}`)});
   t.push('','Temps de jeu :',...S.pl.map(p=>`${p.n} ${mins(p)}'`));
-  if(S.goals.length){const sc=score();t.push('',`Résultat : ${sc.r} ${sc.u} – ${sc.t} contre Lille Sud`);
+  if(S.goals.length){const sc=score();t.push('',`Résultat : ${sc.r}, SCSN ${sc.u} – ${sc.t} Lille Sud`);
     sorted().forEach(g=>t.push(`${g.min?g.min+"' ":''}${who(g)}${g.ast?` (passe ${byId(g.ast)?.n})`:''}`))}
   return t.join('\n');
 }
